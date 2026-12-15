@@ -1,0 +1,6 @@
+# Keep the paper sources, PDFs and review material out of the public repository.
+# (The review PDFs are marked confidential, and the supplementary PDF exceeds GitHub's 100 MB file limit.)
+paper/
+.claude/
+.DS_Store
+__pycache__/

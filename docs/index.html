@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>History in the Wild: A Novel View Synthesis Benchmark</title>
+  <meta name="author" content="Dávid Komorowicz, Ferdinand Maiwald, Sander Münster, Daniel Barath">
+  <meta name="description" content="HiWi: a novel view synthesis benchmark built from the Fortepan archive. Ten Budapest scenes, 3,148 historic photographs with camera poses, spanning nine decades.">
+  <meta property="og:title" content="History in the Wild (HiWi): A Novel View Synthesis Benchmark">
+  <meta property="og:description" content="Ten Budapest scenes, 3,148 calibrated historic photographs from the Fortepan archive, 1900–1990. State-of-the-art in-the-wild NVS methods break down here.">
+  <meta property="og:image" content="assets/img/scenes/blaha-lujza-square.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/colmap-viewer/viewer.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315130f'/><path d='M8 22l5-9 3 5 2-3 6 7z' fill='%23e0745a'/><circle cx='22' cy='10' r='2.5' fill='%23ece6da'/></svg>">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">History in the <span>Wild</span></a>
+    <ul>
+      <li><a class="navlink" href="#abstract">Abstract</a></li>
+      <li><a class="navlink" href="#dataset">Dataset</a></li>
+      <li><a class="navlink" href="#pipeline">Pipeline</a></li>
+      <li><a class="navlink" href="#scenes">Scenes</a></li>
+      <li><a class="navlink" href="#results">Results</a></li>
+      <li><a class="navlink" href="#time">Time</a></li>
+      <li><a class="navlink" href="#bibtex">BibTeX</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow"><span class="dot"></span>Benchmark &amp; dataset</p>
+    <h1>History in the Wild
+      <span class="sub">A Novel View Synthesis Benchmark</span>
+    </h1>
+    <!-- Authors and affiliations from main_3dv.tex. Add personal homepage links to each <span> if wanted. -->
+    <p class="authors">
+      <span>D&aacute;vid Komorowicz<sup>1</sup></span>
+      <span>Ferdinand Maiwald<sup>2</sup></span>
+      <span>Sander M&uuml;nster<sup>1</sup></span>
+      <span>Daniel Barath<sup>3</sup></span>
+    </p>
+    <p class="venue"><sup>1</sup>Friedrich Schiller University Jena &nbsp;&middot;&nbsp; <sup>2</sup>TU Dresden &nbsp;&middot;&nbsp; <sup>3</sup>ETH Zurich</p>
+    <!-- TODO: add the venue line once the paper is accepted, e.g.
+    <p class="venue">International Conference on 3D Vision (3DV) 2027</p> -->
+
+    <div class="links">
+      <!-- TODO: set href and remove aria-disabled when each link is live -->
+      <a class="btn primary" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Paper
+      </a>
+      <a class="btn" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+        Supplementary
+      </a>
+      <a class="btn" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Dataset <span class="soon">soon</span>
+      </a>
+      <a class="btn" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        Code <span class="soon">soon</span>
+      </a>
+      <a class="btn" href="https://4dbrowser.urbanhistory4d.org/" target="_blank" rel="noopener" title="UrbanHistory4D's 4D browser: historic photographs on a 3D globe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        UH4D Browser
+      </a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        BibTeX
+      </a>
+    </div>
+  </div>
+
+  <!--
+    Interactive viewer slot.
+    Put the Benaco COLMAP viewer (historic cameras with photo thumbnails)
+    at docs/viewer/index.html. The whole-globe view links out to the
+    UrbanHistory4D UH4D Browser (caption bar below the viewer).
+    main.js checks for that file and swaps this placeholder for an iframe.
+    To use another URL, change data-src below.
+  -->
+  <div class="viewer-shell">
+    <div class="viewer" id="viewer" data-src="viewer/index.html" aria-label="Interactive 3D viewer of historic camera positions">
+      <div class="viewer-placeholder">
+        <div class="poster" style="background-image:url('assets/img/figures/viewer-poster.jpg')"></div>
+        <div class="viewer-card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+          <h2>Interactive 3D viewer</h2>
+          <p>Walk through Budapest's past: every registered historic photograph as a camera placed in 3D, with its picture in the frame.</p>
+          <span class="pill">Coming soon</span>
+          <p class="viewer-alt">Meanwhile, explore historic photographs on a 3D globe in the <a href="https://4dbrowser.urbanhistory4d.org/" target="_blank" rel="noopener">UH4D Browser&nbsp;&#8599;</a></p>
+        </div>
+        <div class="viewer-legend" aria-hidden="true">
+          <span><i style="background:#e05a3a"></i>training cameras</span>
+          <span><i style="background:#6f8ff0"></i>test cameras</span>
+          <span><i style="background:#cfc6b6"></i>sparse points</span>
+        </div>
+      </div>
+    </div>
+    <div class="viewer-caption">
+      <span>Historic cameras of the HiWi scenes, placed in 3D.</span>
+      <a href="https://4dbrowser.urbanhistory4d.org/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Whole-globe view in the UH4D Browser by the UrbanHistory4D group</span>&nbsp;&#8599;</a>
+    </div>
+  </div>
+</header>
+
+<div class="teaser">
+  <div class="teaser-grid">
+    <figure><img src="assets/img/teaser/1.jpg" alt="Street with church tower and torn-up tram rails during construction" loading="eager"><figcaption>Construction &amp; scaffolding</figcaption></figure>
+    <figure><img src="assets/img/teaser/2.jpg" alt="Crowds and a parade on Heroes' Square" loading="eager"><figcaption>Occluding crowds</figcaption></figure>
+    <figure><img src="assets/img/teaser/3.jpg" alt="War-damaged buildings and a church" loading="eager"><figcaption>War-time damage</figcaption></figure>
+    <figure><img src="assets/img/teaser/4.jpg" alt="Colour photograph of a tram square with a strong colour cast" loading="eager"><figcaption>Digitization artifacts</figcaption></figure>
+  </div>
+  <p class="credit">Representative HiWi photographs, captured across nine decades. Source: Fortepan / FŐMTERV / Magyar Rendőr and Konok Tamás id., CC BY-SA 3.0
+    (<a href="https://fortepan.hu/en/photos/?id=253508">253508</a>, <a href="https://fortepan.hu/en/photos/?id=16448">16448</a>, <a href="https://fortepan.hu/en/photos/?id=5824">5824</a>, <a href="https://fortepan.hu/en/photos/?id=42501">42501</a>).</p>
+</div>
+
+<main>
+
+<!-- ============ ABSTRACT ============ -->
+<section id="abstract">
+  <div class="wrap">
+    <div class="narrow reveal">
+      <p class="kicker">Abstract</p>
+      <h2 class="title">When &ldquo;in the wild&rdquo; meets a century of photographs</h2>
+      <div class="abstract">
+        <p>Current &ldquo;in-the-wild&rdquo; novel view synthesis (NVS) methods achieve strong results on modern Internet photo collections but fail under the complexity of historical imagery. We introduce the <b>History in the Wild (HiWi)</b> benchmark, derived from the Fortepan archive (over 200,000 photographs captured between 1900 and 1990) characterized by extreme variability in appearance, geometry, and capture conditions.</p>
+        <p>HiWi poses unique challenges: sparse and uneven viewpoints, frequent occlusions, incomplete metadata, and large-scale (decades) temporal changes in structure. To enable evaluation, we provide camera poses and calibrations obtained through a large-scale Structure-from-Motion and dense matching pipeline, complemented by careful manual verification. State-of-the-art NVS methods consistently fail to maintain geometric and temporal coherence, even in well-covered scenes, exposing the limits of current &ldquo;in-the-wild&rdquo; formulations.</p>
+        <p>Beyond benchmarking, this work opens a new research direction: time- and date-aware reconstruction and view synthesis, where temporal evolution becomes an integral dimension of the 3D representation.</p>
+      </div>
+    </div>
+
+    <div class="numbers reveal" role="list">
+      <div role="listitem"><b>202,545</b><span>photographs in the Fortepan archive, 1900&ndash;1990</span></div>
+      <div role="listitem"><b>~41,000</b><span>Budapest photographs fed to the pipeline</span></div>
+      <div role="listitem"><b>3,148</b><span>historic photos registered with verified poses</span></div>
+      <div role="listitem"><b>10</b><span>benchmark scenes across Budapest</span></div>
+      <div role="listitem"><b>9</b><span>decades of structural and appearance change</span></div>
+      <div role="listitem"><b>14.2&nbsp;dB</b><span>best average PSNR of five NVS methods</span></div>
+    </div>
+
+    <div class="contrib">
+      <article class="reveal">
+        <span class="num">01 &middot; Dataset</span>
+        <h4>A benchmark from the archive</h4>
+        <p>Sparse, uneven coverage, heavy occlusions and historical imaging artifacts. HiWi is the first benchmark where decade-scale change can be measured.</p>
+      </article>
+      <article class="reveal">
+        <span class="num">02 &middot; Analysis</span>
+        <h4>Where current methods break</h4>
+        <p>NeRF-W, GS-W, Wild-Gaussians, Splatfacto-W and NeuSFacto fail around ground geometry and structures that change over time.</p>
+      </article>
+      <article class="reveal">
+        <span class="num">03 &middot; Temporal baseline</span>
+        <h4>Time as a signal</h4>
+        <p>A year-conditioned appearance embedding gains &asymp;1&nbsp;dB PSNR and cuts LPIPS, yet cannot fix decade-scale geometric change.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DATASET ============ -->
+<section id="dataset" class="alt">
+  <div class="wrap">
+    <div class="narrow reveal">
+      <p class="kicker">The dataset</p>
+      <h2 class="title">Nine decades of Budapest, from glass plates to colour film</h2>
+      <p class="lede">Fortepan is a community-curated archive of digitized photographs, each with a description, capture year, approximate location and tags, released under CC BY-SA 3.0.</p>
+      <p>HiWi focuses on the Budapest subset of about 41,000 photographs. About 17,000 of them are in colour and roughly 1,200 are stereo pairs, all standardized to a maximum side of 1600&nbsp;px. The number of photos rises sharply after 1920 as photography became more accessible, with visible drops during wartime.</p>
+    </div>
+
+    <figure class="fig reveal" style="margin-top:32px">
+      <div class="chart-card" id="period-chart">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">Photographs per five-year period</h3>
+            <p class="chart-sub">Whole Fortepan archive, split into Budapest and everywhere else</p>
+          </div>
+          <div class="chart-legend" aria-hidden="true">
+            <span><i style="background:var(--s-budapest)"></i>Budapest</span>
+            <span><i style="background:var(--s-rest)"></i>Rest of the archive</span>
+          </div>
+        </div>
+        <div class="chart-body"></div>
+        <div class="chart-tip" role="status" aria-live="polite"></div>
+        <details class="chart-table">
+          <summary>Show data table</summary>
+          <div class="table-scroll"><table></table></div>
+        </details>
+      </div>
+      <figcaption>Redrawn from Figure 2 of the paper. Bar height is the whole archive; the lower segment is Budapest.</figcaption>
+    </figure>
+
+    <div class="split" style="margin-top:64px">
+      <div class="reveal">
+        <h3 style="margin-top:0">What makes it hard</h3>
+        <p class="muted small">Properties that set HiWi apart from PhotoTourism, MegaDepth or MegaScenes.</p>
+        <ol class="challenges">
+          <li><b>Temporal variability</b><span>Buildings and streets evolve over decades: facades, signage and the street layout itself change.</span></li>
+          <li><b>Sparse, uneven viewpoints</b><span>Many places were photographed only a few times, from inconsistent angles and elevations.</span></li>
+          <li><b>Occlusions</b><span>Crowds, vehicles and vegetation hide the ground and lower facades.</span></li>
+          <li><b>Heterogeneous imaging</b><span>Film stock, tone, grain, glass plates, scanning artifacts and distortions.</span></li>
+          <li><b>Incomplete metadata</b><span>Many entries lack an accurate location; none come with calibration.</span></li>
+        </ol>
+      </div>
+      <figure class="fig reveal">
+        <img class="zoomable" src="assets/img/figures/gps-clusters.jpg" alt="Map of Budapest with geocoded photographs coloured by cluster" data-caption="Image clustering based on geocoded GPS coordinates (Figure 3).">
+        <figcaption><b>Spatial clustering.</b> Photos geocoded from their descriptions, then split into &asymp;30 spatially coherent clusters with K-Means.</figcaption>
+        <!-- TODO: swap in the SVG word cloud (figures/fortepan_word_cloud.svg, referenced but missing in the LaTeX folder) -->
+        <img class="zoomable" style="margin-top:24px" src="assets/img/figures/wordcloud.jpg" alt="Word cloud of Fortepan photo tags" data-caption="Word cloud of photo tags in the archive (Figure S1).">
+        <figcaption><b>What the archive shows.</b> Photo tags sized by frequency: street views, plates, trams, automobiles, portraits.</figcaption>
+      </figure>
+    </div>
+
+    <div class="photowall-wrap reveal">
+      <h3>Sixty photographs, ten places</h3>
+      <p class="muted small" style="margin-bottom:18px">Six example photographs per benchmark scene: long-term structural change, crowds, weather, day and night, digitization damage. Hover a photo to see its scene; click to enlarge.</p>
+      <div class="photowall-clip collapsed" id="photowall-clip"><div class="photowall" id="photowall"></div></div>
+      <div class="center"><button class="btn-light" id="photowall-toggle" aria-expanded="false">Show all 60 photographs</button></div>
+    </div>
+
+    <div class="reveal" style="margin-top:72px">
+      <h3>How HiWi compares</h3>
+      <p class="muted small">In-the-wild NVS datasets, from seconds of video to decades of archival photographs (Table 1). Change: 🏃 people &amp; vehicles, 🌧️ weather, 🌗 day&ndash;night cycles, 🪑 short-term and 🏗️ long-term structural change. Density: viewpoint coverage per scene.</p>
+      <div class="table-scroll">
+        <table class="dstable">
+          <thead><tr><th>Dataset</th><th>Scene type</th><th>Change</th><th>Density</th><th>Imaging device</th><th>Additional data</th><th class="num">Scenes</th><th class="num">Images</th><th>Time frame</th></tr></thead>
+          <tbody>
+            <tr><td>CO3D</td><td>Object</td><td class="emo"><span class="muted" aria-label="no change">–</span></td><td><span class="stars" role="img" aria-label="5 of 5">★★★★★<span class="off"></span></span></td><td>video frames</td><td>–</td><td class="num">19K</td><td class="num">1.5M</td><td>seconds</td></tr>
+            <tr><td>MVImgNet</td><td>Object</td><td class="emo"><span class="muted" aria-label="no change">–</span></td><td><span class="stars" role="img" aria-label="5 of 5">★★★★★<span class="off"></span></span></td><td>video frames</td><td>–</td><td class="num">22K</td><td class="num">6.5M</td><td>seconds</td></tr>
+            <tr><td>DyCheck</td><td>Object</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span></td><td><span class="stars" role="img" aria-label="5 of 5">★★★★★<span class="off"></span></span></td><td>video frames</td><td>depth</td><td class="num">14</td><td class="num">4.2K</td><td>seconds</td></tr>
+            <tr><td>WayveScenes101</td><td>Outdoor</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span></td><td><span class="stars" role="img" aria-label="5 of 5">★★★★★<span class="off"></span></span></td><td>video frames</td><td>COLMAP pose</td><td class="num">101</td><td class="num">101K</td><td>seconds</td></tr>
+            <tr><td>TUM RGB-D</td><td>Indoor</td><td class="emo"><span class="muted" aria-label="no change">–</span></td><td><span class="stars" role="img" aria-label="5 of 5">★★★★★<span class="off"></span></span></td><td>RGB-D camera</td><td>mocap pose</td><td class="num">39</td><td class="num">48K</td><td>seconds</td></tr>
+            <tr><td>Bonn RGB-D</td><td>Indoor</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span></td><td><span class="stars" role="img" aria-label="5 of 5">★★★★★<span class="off"></span></span></td><td>RGB-D camera</td><td>mocap pose, lidar</td><td class="num">26</td><td class="num">30K</td><td>seconds</td></tr>
+            <tr><td>Epic-Kitchens</td><td>Indoor</td><td class="emo"><span role="img" aria-label="short-term structural change" title="short-term structural change">🪑</span></td><td><span class="stars" role="img" aria-label="5 of 5">★★★★★<span class="off"></span></span></td><td>video frames</td><td>narration, action classes</td><td class="num">45</td><td class="num">200M</td><td>minutes</td></tr>
+            <tr><td>360 in the Wild</td><td>Both</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span></td><td><span class="stars" role="img" aria-label="3 of 5">★★★<span class="off">★★</span></span></td><td>panorama photo</td><td>depth</td><td class="num">273</td><td class="num">25K</td><td>minutes</td></tr>
+            <tr><td>OMMO</td><td>Outdoor</td><td class="emo"><span role="img" aria-label="weather" title="weather">🌧️</span><span role="img" aria-label="day–night cycles" title="day–night cycles">🌗</span></td><td><span class="stars" role="img" aria-label="4 of 5">★★★★<span class="off">★</span></span></td><td>drone &amp; Internet videos</td><td>text description</td><td class="num">33</td><td class="num">14.7K</td><td>hours</td></tr>
+            <tr><td>PhotoTourism</td><td>Outdoor</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span><span role="img" aria-label="weather" title="weather">🌧️</span><span role="img" aria-label="day–night cycles" title="day–night cycles">🌗</span></td><td><span class="stars" role="img" aria-label="4 of 5">★★★★<span class="off">★</span></span></td><td>Internet photo</td><td>–</td><td class="num">26</td><td class="num">30K</td><td>years</td></tr>
+            <tr><td>Heritage</td><td>Outdoor</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span><span role="img" aria-label="weather" title="weather">🌧️</span><span role="img" aria-label="day–night cycles" title="day–night cycles">🌗</span></td><td><span class="stars" role="img" aria-label="4 of 5">★★★★<span class="off">★</span></span></td><td>Internet photo</td><td>lidar</td><td class="num">4</td><td class="num">5.5K</td><td>years</td></tr>
+            <tr><td>MegaDepth</td><td>Outdoor</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span><span role="img" aria-label="weather" title="weather">🌧️</span><span role="img" aria-label="day–night cycles" title="day–night cycles">🌗</span></td><td><span class="stars" role="img" aria-label="3 of 5">★★★<span class="off">★★</span></span></td><td>Internet photo</td><td>depth</td><td class="num">200</td><td class="num">150K</td><td>years</td></tr>
+            <tr><td>MegaScenes</td><td>Both</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span><span role="img" aria-label="weather" title="weather">🌧️</span><span role="img" aria-label="day–night cycles" title="day–night cycles">🌗</span></td><td><span class="stars" role="img" aria-label="2 of 5">★★<span class="off">★★★</span></span></td><td>Internet photo</td><td>COLMAP pose</td><td class="num">100K</td><td class="num">2M</td><td>years</td></tr>
+            <tr><td>Neural Scene Chronology</td><td>Outdoor</td><td class="emo"><span role="img" aria-label="day–night cycles" title="day–night cycles">🌗</span></td><td><span class="stars" role="img" aria-label="4 of 5">★★★★<span class="off">★</span></span></td><td>Internet photo</td><td>COLMAP pose, date of capture</td><td class="num">4</td><td class="num">12K</td><td>years</td></tr>
+            <tr class="ours"><td>HiWi (ours)</td><td>Outdoor</td><td class="emo"><span role="img" aria-label="people & vehicles" title="people & vehicles">🏃</span><span role="img" aria-label="weather" title="weather">🌧️</span><span role="img" aria-label="day–night cycles" title="day–night cycles">🌗</span><span role="img" aria-label="long-term structural change" title="long-term structural change">🏗️</span></td><td><span class="stars" role="img" aria-label="1 of 5">★<span class="off">★★★★</span></span></td><td>analog film &amp; digital camera</td><td class="wrap-cell">depth, GPS, text description, year of capture</td><td class="num">10</td><td class="num">3,148</td><td>decades</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PIPELINE ============ -->
+<section id="pipeline">
+  <div class="wrap">
+    <div class="narrow reveal">
+      <p class="kicker">Reconstruction pipeline</p>
+      <h2 class="title">From archive descriptions to georeferenced cameras</h2>
+      <p class="lede">Standard SfM tools fail on Fortepan without careful preprocessing: there is no calibration and little viewpoint overlap. A dedicated seven-step pipeline recovers camera poses, intrinsics and sparse structure, verified by hand.</p>
+    </div>
+
+    <figure class="fig reveal" style="margin-top:28px">
+      <img class="zoomable" src="assets/img/figures/pipeline.jpg" alt="Pipeline overview: metadata extraction, clustering, feature matching, structure from motion, feature refinement, georeferencing and ground extraction, producing SfM models and terrain meshes" data-caption="Overview of the reconstruction pipeline (Figure 4).">
+    </figure>
+
+    <ol class="pipeline reveal" id="pipeline-steps" role="tablist" aria-label="Pipeline steps"></ol>
+    <div class="step-detail reveal" id="step-detail" role="tabpanel" aria-live="polite"></div>
+
+    <div class="statrow reveal" aria-label="Average reconstruction statistics over the ten scenes">
+      <div><b>0.80&nbsp;px</b><span>mean reprojection error</span></div>
+      <div><b>315</b><span>cameras per scene</span></div>
+      <div><b>469K</b><span>3D points per scene</span></div>
+      <div><b>3.02</b><span>mean track length</span></div>
+      <div><b>178K&nbsp;m&sup2;</b><span>average scene area</span></div>
+    </div>
+
+    <div class="callout reveal">
+      <b>Dense matching registers 2.4&times; more photos.</b> On the twelve largest clusters, DISK&nbsp;+&nbsp;MASt3R registers 5,759 images against 2,426 for DISK&nbsp;+&nbsp;LightGlue, and reconstructs two clusters where the baseline registers nothing (Table S6).
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCENES ============ -->
+<section id="scenes" class="alt">
+  <div class="wrap">
+    <div class="narrow reveal">
+      <p class="kicker">Benchmark scenes</p>
+      <h2 class="title">Ten scenes, ordered by increasing complexity</h2>
+      <p class="lede">Selected from the largest reconstructions for spatial extent and decade-scale geometric change, while avoiding pathologies such as doppelgangers. They are the largest and most temporally diverse scenes, not the easiest.</p>
+    </div>
+
+    <!--
+      COLMAP 3D Web Viewer (COLMAP 4.2.1, assets/colmap-viewer/).
+      Models are read from scenes/<slug>/manifest.json (data-base below; any
+      CORS-enabled static host works). Make them with tools/prepare_viewer_scene.py.
+    -->
+    <div class="scene-viewer reveal" id="scene-viewer" data-base="scenes/">
+      <h3>Explore the sparse reconstructions</h3>
+      <p class="muted sv-intro">Every registered historic photograph is a camera in 3D. Drag to rotate, right-drag to pan, scroll to zoom. Double-click a camera to see its photograph with its keypoints, or a point to see the photographs that observe it.</p>
+      <div class="chips-row" id="sv-chips" role="group" aria-label="Scene shown in the 3D viewer"><span class="label">Scene</span></div>
+      <div class="sv-stage">
+        <div id="colmap-host" class="sv-host"></div>
+        <div class="sv-cover" id="sv-cover">
+          <img id="sv-poster" alt="">
+          <div class="sv-card" role="status" aria-live="polite">
+            <h4 id="sv-title">3D viewer</h4>
+            <p id="sv-msg">Checking for published models&hellip;</p>
+            <div class="sv-progress" id="sv-progress" hidden><i></i></div>
+            <button class="btn-light" id="sv-load" type="button" hidden>Load the 3D model</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend sv-legend" id="sv-legend" aria-label="Camera colours in the 3D viewer"></div>
+      <p class="sv-note" id="sv-note"></p>
+      <p class="sv-credit">Viewer: the <a href="https://colmap.github.io/viewer.html">COLMAP 3D Web Viewer</a> from <a href="https://colmap.github.io/">COLMAP</a> 4.2.1 (new BSD license), which includes three.js (MIT license), with one addition to colour cameras by benchmark split. <a href="assets/colmap-viewer/LICENSES.txt">License notices</a>.</p>
+    </div>
+
+    <h3 class="reveal" style="margin-top:64px">The ten scenes</h3>
+    <div class="legend reveal" aria-label="Legend">
+      <span><i style="background:#e33b2e"></i>training cameras</span>
+      <span><i style="background:#2d3fd3"></i>test cameras</span>
+      <span><i style="background:#2fb84a"></i>test views shown in the comparison</span>
+      <span><i style="background:#9a9a9a"></i>sparse point cloud</span>
+    </div>
+    <div class="scenes" id="scene-grid"></div>
+    <p class="muted small reveal" style="margin-top:22px">Across Budapest, 107 scenes have at least 20 registered images (6,843 images in total). A further 150 scenes worldwide with 5,528 images are planned for a later release.</p>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="results">
+  <div class="wrap">
+    <div class="narrow reveal">
+      <p class="kicker">Novel view synthesis results</p>
+      <h2 class="title">Every in-the-wild method struggles</h2>
+      <p class="lede">Five recent methods, scored on transient-masked validation regions. Splatfacto-W leads on PSNR and SSIM, yet averages only 14.2&nbsp;dB, where 20&ndash;25&nbsp;dB is common on Internet-photo benchmarks.</p>
+    </div>
+
+    <div class="compare-ui reveal" id="compare">
+      <div class="chips-row" id="scene-chips" role="group" aria-label="Scene"><span class="label">Scene</span></div>
+      <div class="chips-row" id="method-chips" role="group" aria-label="Method"><span class="label">Method</span></div>
+      <div class="compare" id="compare-stage">
+        <img id="cmp-gt" alt="">
+        <div class="over"><img id="cmp-m" alt=""></div>
+        <div class="handle"></div>
+        <span class="tag l">Ground truth</span>
+        <span class="tag r" id="cmp-label">Splatfacto-W</span>
+        <input type="range" min="0" max="100" value="50" aria-label="Drag to compare ground truth and rendering">
+      </div>
+      <div class="toolbar" style="margin-top:10px">
+        <span class="hint" id="cmp-metrics"></span>
+        <span class="test-credit" id="cmp-credit" style="margin-left:auto"></span>
+      </div>
+      <div class="strip" id="cmp-strip"></div>
+    </div>
+
+    <div class="reveal" style="margin-top:56px">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Metric" id="metric-toggle">
+          <button aria-pressed="true" data-metric="psnr">PSNR &uarr;</button>
+          <button aria-pressed="false" data-metric="ssim">SSIM &uarr;</button>
+          <button aria-pressed="false" data-metric="lpips">LPIPS &darr;</button>
+        </div>
+        <span class="hint">Best per scene in <b style="color:var(--accent)">bold</b>, second underlined. N/A: NeRF-W failed to converge (outward-facing cameras).</span>
+      </div>
+      <div class="table-scroll"><table id="results-table"></table></div>
+      <p class="muted small" style="margin-top:12px">Table 2. GS-W and Wild-Gaussians deteriorate during training, so the best checkpoint by SSIM is reported; Splatfacto-W values are averaged over four runs.</p>
+    </div>
+
+    <div class="cards2">
+      <div class="panel reveal">
+        <h3>What goes wrong</h3>
+        <ul class="small" style="padding-left:18px;margin:0;color:var(--ink-2)">
+          <li style="margin-bottom:8px"><b>Gaussian methods</b> (GS-W, Wild-Gaussians, Splatfacto-W) converge fast, then deteriorate: unstable opacity resets, floaters and missing ground.</li>
+          <li style="margin-bottom:8px"><b>SDF-based NeuSFacto</b> gives smoother geometry but loses detail, is sensitive to initialization, and sometimes fails to separate the sky.</li>
+          <li style="margin-bottom:8px"><b>NeRF-W</b> models transients but fails to converge on six of ten scenes.</li>
+          <li><b>Failure modes</b>: ground floaters under crowds (Heroes' Square, Stadium), ghosted facades where buildings exist only in some decades (K&aacute;lvin), duplicated geometry from repeated architecture (Bastion).</li>
+        </ul>
+      </div>
+      <div class="panel reveal">
+        <h3>Evaluation protocol</h3>
+        <ul class="small" style="padding-left:18px;margin:0;color:var(--ink-2)">
+          <li style="margin-bottom:8px"><b>Test views</b>: K-Means on camera centres, subdivided by viewing direction; one test image per group, preferring few transient pixels. About one test per eight training images.</li>
+          <li style="margin-bottom:8px"><b>Cross-validation</b>: 10-fold Splatfacto-W runs flag the 10% of images that most often appear in the worst runs; they are removed.</li>
+          <li style="margin-bottom:8px"><b>Half-image protocol</b> (as in NeRF-W): the left half of each test image fits the appearance embedding, the right half is scored. The slider above starts at that split.</li>
+          <li><b>Masks</b>: people, vehicles and vegetation are excluded from losses and metrics.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIME ============ -->
+<section id="time" class="alt">
+  <div class="wrap">
+    <div class="narrow reveal">
+      <p class="kicker">Time-aware baseline</p>
+      <h2 class="title">Does knowing the year help?</h2>
+      <p class="lede">Each image gets a learned vector indexed by its capture year, concatenated with the per-image appearance embedding before Splatfacto-W's colour decoder.</p>
+    </div>
+    <div class="deltas reveal">
+      <div class="delta"><div class="m">PSNR &uarr;</div><div class="v">15.21 <small>dB</small></div><div class="d">+0.97 dB vs 14.24</div></div>
+      <div class="delta"><div class="m">SSIM &uarr;</div><div class="v">0.635</div><div class="d">+0.048 vs 0.587</div></div>
+      <div class="delta"><div class="m">LPIPS &darr;</div><div class="v">0.413</div><div class="d">&minus;0.189 vs 0.602</div></div>
+    </div>
+    <p class="muted small reveal">Averages over all ten scenes, embedding size 8 (Table 3). Size 16 gives 15.13 dB / 0.632 / 0.413.</p>
+    <div class="callout reveal">
+      <b>Appearance improves, geometry does not.</b> The year embedding changes colour and tone, but decade-scale geometric inconsistencies remain. Compare &ldquo;SF-W + year&rdquo; with Splatfacto-W in the viewer above. Time has to become an explicit dimension of the scene representation.
+    </div>
+
+    <div class="cards2">
+      <div class="panel reveal">
+        <h3>Is it just sparsity?</h3>
+        <p class="small" style="color:var(--ink-2)">On the geometrically stable Brandenburg Gate (Heritage dataset), halving the training set five times costs little. With 19 images, both methods still match or beat their HiWi scores on 100&ndash;500 images.</p>
+        <div class="table-scroll" style="margin-top:12px">
+          <table>
+            <thead><tr><th>Training images</th><th class="num">613</th><th class="num">306</th><th class="num">153</th><th class="num">76</th><th class="num">38</th><th class="num">19</th></tr></thead>
+            <tbody>
+              <tr><td>NeRF-W (mask)</td><td class="num">15.22</td><td class="num">15.09</td><td class="num">16.22</td><td class="num">16.09</td><td class="num">15.02</td><td class="num">13.37</td></tr>
+              <tr><td>NeuSFacto (mask)</td><td class="num">17.57</td><td class="num">17.45</td><td class="num">16.84</td><td class="num">16.47</td><td class="num">16.56</td><td class="num">15.95</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small" style="margin-top:10px">PSNR (dB), sky excluded (Table S4). The difficulty comes from sparse views <i>combined with</i> decade-scale change.</p>
+      </div>
+      <div class="panel reveal">
+        <h3>Feed-forward registration fails</h3>
+        <p class="small" style="color:var(--ink-2)">VGGT, &pi;<sup>3</sup> and MapAnything on the rectified HiWi images: median camera position errors of tens to hundreds of metres. VGGT runs out of memory on half the scenes on an 80&nbsp;GB A100.</p>
+        <div class="table-scroll" style="margin-top:12px">
+          <table>
+            <thead><tr><th>Median APE (m)</th><th class="num">VGGT</th><th class="num">&pi;<sup>3</sup></th><th class="num">MapAnything</th></tr></thead>
+            <tbody id="ff-table"></tbody>
+          </table>
+        </div>
+        <p class="muted small" style="margin-top:10px">Table S5. The COLMAP-based pipeline registers all ten scenes at 0.80&nbsp;px mean reprojection error.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BEYOND ============ -->
+<section id="beyond">
+  <div class="wrap">
+    <div class="narrow reveal">
+      <p class="kicker">Beyond Budapest</p>
+      <h2 class="title">The pipeline travels</h2>
+      <p class="lede">Reconstructions from Vienna and Prague behave like the Budapest scenes: the same methods, the same ranking, similarly low scores.</p>
+    </div>
+    <div class="split" style="margin-top:28px">
+      <div class="reveal">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <figure class="fig"><img class="zoomable" src="assets/img/figures/vienna.jpg" alt="Sparse reconstruction of a Vienna scene with training and test cameras" data-caption="Vienna reconstruction. Train views in red, test views in blue (Figure S2)."><figcaption><b>Vienna</b></figcaption></figure>
+          <figure class="fig"><img class="zoomable" src="assets/img/figures/prague.jpg" alt="Sparse reconstruction of a Prague scene with training and test cameras" data-caption="Prague reconstruction. Train views in red, test views in blue (Figure S2)."><figcaption><b>Prague</b></figcaption></figure>
+        </div>
+        <div class="table-scroll" style="margin-top:18px">
+          <table>
+            <thead><tr><th>PSNR (dB)</th><th class="num">Vienna</th><th class="num">Prague</th></tr></thead>
+            <tbody>
+              <tr><td>GS-W</td><td class="num">12.29</td><td class="num">12.85</td></tr>
+              <tr><td>Wild-Gaussians</td><td class="num">11.89</td><td class="num">12.29</td></tr>
+              <tr><td>Splatfacto-W</td><td class="num best">13.81</td><td class="num best">13.02</td></tr>
+              <tr><td>NeuSFacto</td><td class="num">10.81</td><td class="num">10.90</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="fig reveal">
+        <img class="zoomable" src="assets/img/figures/small-reconstructions.jpg" alt="Grid of small disconnected COLMAP reconstructions" data-caption="A random selection of small disconnected COLMAP reconstructions (Figure S3).">
+        <figcaption><b>Many more scenes.</b> A random selection of smaller, disconnected reconstructions that did not make the benchmark.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BIBTEX ============ -->
+<section id="bibtex" class="alt">
+  <div class="wrap">
+    <div class="narrow">
+      <p class="kicker">Citation</p>
+      <h2 class="title">BibTeX</h2>
+      <!-- TODO: switch to @inproceedings with the booktitle once the venue is final -->
+      <div class="bib-wrap">
+        <pre class="bib" id="bib">@misc{komorowicz2026hiwi,
+  title  = {History in the Wild: A Novel View Synthesis Benchmark},
+  author = {Komorowicz, D{\'a}vid and Maiwald, Ferdinand and
+            M{\"u}nster, Sander and Barath, Daniel},
+  year   = {2026}
+}</pre>
+        <button class="copy-btn" id="copy-bib" type="button">Copy</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Historic photographs: <a href="https://fortepan.hu/en">Fortepan</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+    <p>Photo numbers link to each photograph's page in the Fortepan archive, which names its donor.</p>
+    <p>Explore historic photographs on a 3D globe in the <a href="https://4dbrowser.urbanhistory4d.org/">UH4D Browser</a> of the UrbanHistory4D research group.</p>
+    <p>3D viewer: <a href="https://colmap.github.io/viewer.html">COLMAP 3D Web Viewer</a> (COLMAP, new BSD license) with three.js (MIT license); see the <a href="assets/colmap-viewer/LICENSES.txt">third-party notices</a>.</p>
+    <p>Figures and results from &ldquo;History in the Wild: A Novel View Synthesis Benchmark&rdquo; and its supplementary material.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button class="close" aria-label="Close">&times;</button>
+  <button class="nav prev" aria-label="Previous image">&#8249;</button>
+  <img alt="">
+  <button class="nav next" aria-label="Next image">&#8250;</button>
+  <p class="cap"></p>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

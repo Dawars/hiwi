@@ -1,0 +1,48 @@
+--- a/doc/viewer_src/viewer.ts
++++ b/doc/viewer_src/viewer.ts
+@@ -24,6 +24,12 @@
+   sameFramePlane: [0.8, 0, 0.8, 77 / 255],
+ } as const;
+ 
++/** Frustum colours (RGBA, 0-1) for one image, used instead of the default red. */
++export interface CameraStyle {
++  frame: readonly [number, number, number, number];
++  plane: readonly [number, number, number, number];
++}
++
+ export const COORDINATE_COLORS = {
+   grid: [51 / 255, 51 / 255, 51 / 255, 153 / 255],
+   x: [230 / 255, 0, 0, 128 / 255],
+@@ -179,6 +185,7 @@
+   private pickPointsObject: THREE.Points | null = null;
+   private pointDrawList = new Uint32Array();
+   private imageDrawList: ImageRecord[] = [];
++  private cameraStyles: ReadonlyMap<number, CameraStyle> | null = null;
+   private center: Vec3 = [0, 0, 0];
+   private scale = 1;
+   private viewCenter = new THREE.Vector3();
+@@ -352,6 +359,12 @@
+     this.activeCamera.lookAt(this.viewCenter);
+     this.controls.update();
+     this.resize();
++  }
++
++  /** Colour cameras per image (image id -> style); null restores the default colours. */
++  setCameraStyles(styles: ReadonlyMap<number, CameraStyle> | null): void {
++    this.cameraStyles = styles;
++    this.rebuild();
+   }
+ 
+   clearSelection(): void {
+@@ -615,8 +628,9 @@
+       const camera = reconstruction.cameras.get(image.cameraId)!;
+       const selected = this.selection?.type === "image" && this.selection.value.id === image.id;
+       const sameFrame = !selected && image.frameId === selectedFrame;
+-      const lineColor = selected ? CAMERA_FRUSTUM_COLORS.selectedFrame : sameFrame ? CAMERA_FRUSTUM_COLORS.sameFrame : CAMERA_FRUSTUM_COLORS.frame;
+-      const planeColor = selected ? CAMERA_FRUSTUM_COLORS.selectedPlane : sameFrame ? CAMERA_FRUSTUM_COLORS.sameFramePlane : CAMERA_FRUSTUM_COLORS.plane;
++      const style = this.cameraStyles?.get(image.id);
++      const lineColor = selected ? CAMERA_FRUSTUM_COLORS.selectedFrame : sameFrame ? CAMERA_FRUSTUM_COLORS.sameFrame : style?.frame ?? CAMERA_FRUSTUM_COLORS.frame;
++      const planeColor = selected ? CAMERA_FRUSTUM_COLORS.selectedPlane : sameFrame ? CAMERA_FRUSTUM_COLORS.sameFramePlane : style?.plane ?? CAMERA_FRUSTUM_COLORS.plane;
+       const index = this.pointDrawList.length + imageIndex + 1;
+       if (camera.modelId === 17) {
+         const sphere = this.sphericalCameraGeometry(image);
