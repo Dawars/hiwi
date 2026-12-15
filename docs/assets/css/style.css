@@ -618,3 +618,29 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 .scene-viewer { scroll-margin-top: 76px; }
 .sv-legend { margin-top: 14px; }
 .sv-legend:empty { display: none; }
+
+/* Viewer leads the hero, above the title, so it is the first thing seen on phones */
+.hero { padding-top: 20px; }
+.viewer-caption { border-radius: 0 0 14px 14px; }
+.hero .wrap { padding-top: 48px; padding-bottom: 6px; }
+.teaser figure:first-child { border-radius: 14px 0 0 14px; }
+.teaser figure:last-child { border-radius: 0 14px 14px 0; }
+@media (max-width: 820px) {
+  .hero { padding-top: 10px; }
+  .viewer-shell { padding: 0 10px; }
+  .viewer { height: 56vh; min-height: 320px; }
+  .hero .wrap { padding-top: 34px; }
+  .teaser figure:first-child, .teaser figure:last-child { border-radius: 0; }
+}
+.viewer-card button.pill.load {
+  cursor: pointer; font: 600 13px var(--sans); letter-spacing: .04em; text-transform: none;
+  padding: 9px 18px; margin-top: 18px; background: #e0745a; color: #1a0f0a; border-color: #e0745a;
+}
+.viewer-card button.pill.load:hover { background: #ea8a72; border-color: #ea8a72; }
+.viewer-card button.pill.load:focus-visible { outline: 3px solid #f0a08b; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .viewer-card { margin: 0 16px; padding: 18px 20px 20px; }
+  .viewer-card .icon { display: none; }
+  .viewer-card h2 { font-size: 21px; }
+  .viewer-card p { font-size: 14px; }
+}

@@ -142,14 +142,27 @@
     if (!box) return;
     const src = box.dataset.src;
     if (!src || location.protocol === 'file:') return;
+    // The viewer pulls camera thumbnails and map tiles, so it starts by itself only on a
+    // desktop-class device without data saver; phones and slow links get a button.
+    // data-autoload: "desktop" (default), "always" or "never"; data-size: shown on the button.
+    const mode = box.dataset.autoload || 'desktop';
+    const conn = navigator.connection || {};
+    const cheap = !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
+    const desktop = matchMedia('(pointer: fine) and (min-width: 821px)').matches;
+    const auto = mode === 'always' || (mode === 'desktop' && desktop && cheap);
+    const start = () => box.replaceChildren(el('iframe', {
+      src, title: 'Interactive 3D viewer of historic camera positions in Budapest',
+      allow: 'fullscreen; xr-spatial-tracking', loading: 'eager',
+    }));
     fetch(src, { method: 'HEAD', cache: 'no-store' })
       .then(r => {
         if (!r.ok) return;
-        const frame = el('iframe', {
-          src, title: 'Interactive 3D viewer of historic camera positions in Budapest',
-          allow: 'fullscreen; xr-spatial-tracking', loading: 'eager',
-        });
-        box.replaceChildren(frame);
+        if (auto) return start();
+        const size = box.dataset.size ? ` (${box.dataset.size})` : '';
+        const btn = el('button', { class: 'pill load', type: 'button', text: `Load the 3D viewer${size}` });
+        btn.addEventListener('click', start);
+        $('.viewer-card .pill', box)?.replaceWith(btn);
+        $('.viewer-card .viewer-alt', box)?.remove();
       })
       .catch(() => { /* keep placeholder */ });
   })();

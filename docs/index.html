@@ -36,6 +36,41 @@
 </nav>
 
 <header class="hero" id="top">
+  <!--
+    Interactive viewer slot.
+    Put the Benaco COLMAP viewer (historic cameras with photo thumbnails)
+    at docs/viewer/index.html. The whole-globe view links out to the
+    UrbanHistory4D UH4D Browser (caption bar below the viewer).
+    main.js checks for that file and swaps this placeholder for an iframe.
+    To use another URL, change data-src below.
+    data-autoload="desktop" starts it by itself only on desktops without data
+    saver; phones get a "Load the 3D viewer" button ("always" / "never" also work).
+    Add data-size="12 MB" to show the download size on that button.
+  -->
+  <div class="viewer-shell">
+    <div class="viewer" id="viewer" data-src="viewer/index.html" data-autoload="desktop" aria-label="Interactive 3D viewer of historic camera positions">
+      <div class="viewer-placeholder">
+        <div class="poster" style="background-image:url('assets/img/figures/viewer-poster.jpg')"></div>
+        <div class="viewer-card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+          <h2>Interactive 3D viewer</h2>
+          <p>Walk through Budapest's past: every registered historic photograph as a camera placed in 3D, with its picture in the frame.</p>
+          <span class="pill">Coming soon</span>
+          <p class="viewer-alt">Meanwhile, explore historic photographs on a 3D globe in the <a href="https://4dbrowser.urbanhistory4d.org/" target="_blank" rel="noopener">UH4D Browser&nbsp;&#8599;</a></p>
+        </div>
+        <div class="viewer-legend" aria-hidden="true">
+          <span><i style="background:#e05a3a"></i>training cameras</span>
+          <span><i style="background:#6f8ff0"></i>test cameras</span>
+          <span><i style="background:#cfc6b6"></i>sparse points</span>
+        </div>
+      </div>
+    </div>
+    <div class="viewer-caption">
+      <span>Historic cameras of the HiWi scenes, placed in 3D.</span>
+      <a href="https://4dbrowser.urbanhistory4d.org/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Whole-globe view in the UH4D Browser by the UrbanHistory4D group</span>&nbsp;&#8599;</a>
+    </div>
+  </div>
+
   <div class="wrap">
     <p class="eyebrow"><span class="dot"></span>Benchmark &amp; dataset</p>
     <h1>History in the Wild
@@ -81,37 +116,6 @@
     </div>
   </div>
 
-  <!--
-    Interactive viewer slot.
-    Put the Benaco COLMAP viewer (historic cameras with photo thumbnails)
-    at docs/viewer/index.html. The whole-globe view links out to the
-    UrbanHistory4D UH4D Browser (caption bar below the viewer).
-    main.js checks for that file and swaps this placeholder for an iframe.
-    To use another URL, change data-src below.
-  -->
-  <div class="viewer-shell">
-    <div class="viewer" id="viewer" data-src="viewer/index.html" aria-label="Interactive 3D viewer of historic camera positions">
-      <div class="viewer-placeholder">
-        <div class="poster" style="background-image:url('assets/img/figures/viewer-poster.jpg')"></div>
-        <div class="viewer-card">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-          <h2>Interactive 3D viewer</h2>
-          <p>Walk through Budapest's past: every registered historic photograph as a camera placed in 3D, with its picture in the frame.</p>
-          <span class="pill">Coming soon</span>
-          <p class="viewer-alt">Meanwhile, explore historic photographs on a 3D globe in the <a href="https://4dbrowser.urbanhistory4d.org/" target="_blank" rel="noopener">UH4D Browser&nbsp;&#8599;</a></p>
-        </div>
-        <div class="viewer-legend" aria-hidden="true">
-          <span><i style="background:#e05a3a"></i>training cameras</span>
-          <span><i style="background:#6f8ff0"></i>test cameras</span>
-          <span><i style="background:#cfc6b6"></i>sparse points</span>
-        </div>
-      </div>
-    </div>
-    <div class="viewer-caption">
-      <span>Historic cameras of the HiWi scenes, placed in 3D.</span>
-      <a href="https://4dbrowser.urbanhistory4d.org/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Whole-globe view in the UH4D Browser by the UrbanHistory4D group</span>&nbsp;&#8599;</a>
-    </div>
-  </div>
 </header>
 
 <div class="teaser">
