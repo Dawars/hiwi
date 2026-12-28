@@ -562,18 +562,97 @@
   })();
 
   /* ------------------------------------------------------------------ */
-  /* Small viewers on the renders (scene cards, Beyond figures): hovering */
-  /* a render (after a short pause) or clicking it swaps it for the model. */
+  /* Small viewers on the renders (scene cards, Beyond figures).         */
+  /* With a mouse, a render turns into its 3D view once it is in view    */
+  /* and the page stops scrolling, or when hovered for a moment. These   */
+  /* load only a light preview of the model; pressing in one, or         */
+  /* clicking or tapping a render, loads the full model.                 */
   /* Only a few stay live, because browsers limit the WebGL contexts.    */
   /* ------------------------------------------------------------------ */
   const MiniViewer = (function () {
     if (!WEBGL2 || location.protocol === 'file:') return null;
     const MAX_LIVE = 3;
-    const live = [];  // functions that remove a viewer, oldest first
+    const IN_VIEW = 0.6;          // share of a render that must be visible to start it
+    // The page has stopped when it stayed in place for this many ticks. Scroll events alone
+    // do not tell, because they come late when the page is busy.
+    const TICK_MS = 100, STILL_TICKS = 4;
+    const START_TIMEOUT_MS = 8000;
+    const conn = navigator.connection || {};
+    const startsOnScroll = matchMedia('(hover: hover) and (pointer: fine)').matches && !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
+    const minis = [];
+    const live = [];  // the minis that have a viewer, oldest first
+    let starting = null, startTimer = 0, scrollTimer = 0, stillTicks = 0, lastY = 0, scrolling = false;
+
+    // Frees a place for another viewer: out of view before in view, unused before used, old before new.
+    function makeRoom(onlyOutOfView) {
+      if (live.length < MAX_LIVE) return true;
+      const rank = m => (m.share > 0 ? 2 : 0) + (m.used ? 1 : 0);
+      const victim = live.reduce((best, m) => (rank(m) < rank(best) ? m : best));
+      if (onlyOutOfView && victim.share > 0) return false;
+      victim.remove();
+      return true;
+    }
+
+    // Starts the renders in view one after the other, those closest to the middle first.
+    function startNext() {
+      if (starting || scrolling || document.hidden) return;
+      const distance = m => { const r = m.target.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+      const next = minis.filter(m => !m.box && m.share >= IN_VIEW).map(m => [Math.round(distance(m)), m]).sort((a, b) => a[0] - b[0])[0];
+      if (!next || !makeRoom(true)) return;
+      starting = next[1];
+      starting.start('preview');
+      startTimer = setTimeout(started, START_TIMEOUT_MS);
+    }
+    function started() {
+      clearTimeout(startTimer);
+      starting = null;
+      startNext();
+    }
+    function onScroll() {
+      scrolling = true;
+      stillTicks = 0;
+      if (!scrollTimer) scrollTimer = setInterval(() => {
+        if (scrollY !== lastY) {
+          lastY = scrollY;
+          stillTicks = 0;
+        }
+        if (++stillTicks < STILL_TICKS) return;
+        clearInterval(scrollTimer);
+        scrollTimer = 0;
+        scrolling = false;
+        startNext();
+      }, TICK_MS);
+    }
+
+    const inView = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        const m = minis.find(x => x.target === e.target);
+        m.share = e.isIntersecting ? e.intersectionRatio : 0;
+        if (m.box && !m.used && m.share === 0) m.remove();
+      });
+      if (startsOnScroll) onScroll();
+    }, { threshold: [0, IN_VIEW, 1] });
+    if (startsOnScroll) {
+      addEventListener('scroll', onScroll, { passive: true });
+      document.addEventListener('visibilitychange', startNext);
+    }
+
+    // The viewers tell when they show their scene, and when somebody presses in them.
+    addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'colmap-review') return;
+      const m = live.find(x => x.iframe.contentWindow === e.source);
+      if (!m) return;
+      if (e.data.event === 'used') m.used = true;
+      if (e.data.event === 'ready') {
+        m.show();
+        if (m === starting) started();
+      }
+    });
 
     // target: the render to cover, inside the positioned element `frame`.
     function attach(target, frame, slug, name, { cls = '' } = {}) {
-      let box = null, timer = 0;
+      let timer = 0;
+      const m = { target, box: null, iframe: null, share: 0, used: false, start, show, remove };
       const place = () => {
         let top = 0, left = 0;
         for (let e = target; e && e !== frame; e = e.offsetParent) {
@@ -582,35 +661,57 @@
           // Offsets do not include the border of the element that they are relative to.
           if (e !== target) { top += e.clientTop; left += e.clientLeft; }
         }
-        Object.assign(box.style, { top: `${top}px`, left: `${left}px`, width: `${target.offsetWidth}px`, height: `${target.offsetHeight}px` });
+        Object.assign(m.box.style, { top: `${top}px`, left: `${left}px`, width: `${target.offsetWidth}px`, height: `${target.offsetHeight}px` });
       };
-      const resizes = new ResizeObserver(() => { if (box) place(); });
+      const resizes = new ResizeObserver(() => { if (m.box) place(); });
 
-      function activate() {
-        clearTimeout(timer);
-        if (box) return;
-        while (live.length >= MAX_LIVE) live.shift()();
-        box = el('div', { class: `mini3d ${cls}`.trim() }, viewerFrame(slug, name, 'compact'));
-        frame.classList.add('mini-on');
+      function start(detail) {
+        m.used = detail === 'full';
+        m.iframe = viewerFrame(slug, name, `compact&detail=${detail}`);
+        m.box = el('div', { class: `mini3d ${cls}`.trim() }, m.iframe);
         place();
-        frame.append(box);
+        frame.append(m.box);
         resizes.observe(target);
-        live.push(remove);
+        live.push(m);
+        // A preview stays invisible until it shows its scene, so that the render does not flash away.
+        if (m.used) show();
+      }
+      function show() {
+        m.box.classList.add('ready');
+        frame.classList.add('mini-on');
       }
       function remove() {
-        box.remove();
-        box = null;
+        live.splice(live.indexOf(m), 1);
+        m.box.remove();
+        m.box = m.iframe = null;
+        m.used = false;
         frame.classList.remove('mini-on');
         resizes.disconnect();
+        if (m === starting) {
+          clearTimeout(startTimer);
+          starting = null;
+          setTimeout(startNext);  // later, because the caller may use the free place itself
+        }
+      }
+      function activate(detail) {
+        clearTimeout(timer);
+        if (m.box) {
+          if (detail !== 'full') return;
+          remove();
+        }
+        makeRoom(false);
+        start(detail);
       }
 
+      minis.push(m);
+      inView.observe(target);
       target.classList.add('mini3d-target');
-      target.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !box) timer = setTimeout(activate, HOVER_MS); });
+      target.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !m.box) timer = setTimeout(() => activate('preview'), HOVER_MS); });
       target.addEventListener('pointerleave', () => clearTimeout(timer));
       // A click (or tap) on the render loads the model instead of opening the image.
-      target.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); activate(); }, true);
+      target.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); activate('full'); }, true);
       target.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); activate(); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); activate('full'); }
       }, true);
     }
     return { attach };

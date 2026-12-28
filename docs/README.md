@@ -73,7 +73,9 @@ page embeds it in iframes (`SceneViewer` and `MiniViewer` in `assets/js/main.js`
   live, because browsers limit WebGL contexts.
 - Without `ui`, it shows everything, for opening it directly.
 
-The viewers start when a render is hovered for a moment or clicked. The page's JSON block lists the scenes and the camera
+With a mouse, the small viewers start by themselves once most of a render is in view and the page stops scrolling. They
+load `docs/scenes/<slug>/preview/`, about 0.5 MB with 40,000 points, and the full model once somebody presses in them.
+On phones, and with a slow connection or a data saver, a tap or click starts them. The big viewer starts when its render is hovered for a moment or clicked. The page's JSON block lists the scenes and the camera
 colours. The scenes are read from `docs/scenes/<slug>/`, on the same origin. Photos are downloaded when their camera is
 selected, and capture years are looked up at Fortepan by the visitor's browser. No API key is needed.
 
@@ -128,7 +130,7 @@ Vienna and Prague (slugs `vienna`, `prague`) are extra viewer scenes from "Beyon
 `EXTRA_SCENES` in `assets/js/main.js`, and use the Figure S2 renders as their poster.
 
 Then run `python3 tools/compact_scene_models.py`, which makes the models about 3.5 times smaller by leaving out what the
-viewer does not show (needs only numpy).
+viewer does not show (needs only numpy), and `python3 tools/make_scene_previews.py` for the previews of the small viewers.
 
 Size budget: GitHub Pages allows 1 GB per site and a soft 100 GB of traffic a month. The script prints the total.
 The viewer only loads scenes from the page's own origin.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HiWi 3D viewer: historic cameras of Budapest</title>
   <meta name="robots" content="noindex">
-  <link rel="preload" href="colmapReview.js?v=9" as="script">
+  <link rel="preload" href="colmapReview.js?v=10" as="script">
   <style>
     /* Shown until the viewer's script has loaded and takes over. */
     html, body { margin: 0; height: 100%; background: #0b0c0e; }
@@ -23,7 +23,7 @@
 <div id="colmap-review-root"><div class="boot-loading" role="status">Loading the viewer<div><i></i></div></div></div>
 <!--
   Configuration of the 3D viewer (see "Viewer of the reconstructions" in docs/README.md).
-  scenesUrl is relative to this page and must be on the same origin. ?scene=<slug> opens another scene first; ?ui=page hides the scene list, and ?ui=compact is for small viewers, with a white background.
+  scenesUrl is relative to this page and must be on the same origin. ?scene=<slug> opens another scene first; ?ui=page hides the scene list, and ?ui=compact is for small viewers, with a white background. These load a preview of the scene, and the full model once somebody presses in the viewer (or directly, with ?detail=full).
   Group ids are the 4th field of `images` in each scene's manifest.json.
 -->
 <script type="application/json" id="colmap-review-hosted">
@@ -57,9 +57,12 @@
   // Request the data now, instead of after the viewer's script has loaded. The viewer then uses these downloads.
   (function () {
     const config = JSON.parse(document.getElementById('colmap-review-hosted').textContent);
-    const requested = new URLSearchParams(location.search).get('scene');
+    const params = new URLSearchParams(location.search);
+    const requested = params.get('scene');
+    // Small viewers show a preview first.
+    const model = params.get('ui') === 'compact' ? 'preview' : 'sparse';
     const slug = config.scenes.some(scene => scene.slug === requested) ? requested : config.defaultScene;
-    const urls = ['manifest.json', 'sparse/cameras.bin.gz', 'sparse/images.bin.gz', 'sparse/points3D.bin.gz'].map(file => `${config.scenesUrl}${slug}/${file}`);
+    const urls = ['manifest.json', 'sparse/cameras.bin.gz', `${model}/images.bin.gz`, `${model}/points3D.bin.gz`].map(file => `${config.scenesUrl}${slug}/${file}`);
     for (const href of urls) {
       const link = document.createElement('link');
       Object.assign(link, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href });
@@ -68,6 +71,6 @@
     }
   })();
 </script>
-<script src="colmapReview.js?v=9"></script>
+<script src="colmapReview.js?v=10"></script>
 </body>
 </html>

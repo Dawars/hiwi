@@ -616,7 +616,8 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 
 /* Small 3D viewers over the renders (main.js, MiniViewer) */
 .mini3d-target { cursor: pointer; }
-.mini3d { position: absolute; z-index: 1; overflow: hidden; background: #fff; border-radius: 8px; }
+.mini3d { position: absolute; z-index: 1; overflow: hidden; background: #fff; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.mini3d.ready { opacity: 1; pointer-events: auto; }
 .mini3d.in-card { border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; }
 .scene-cell.mini-on .scene:hover { transform: none; }
 
