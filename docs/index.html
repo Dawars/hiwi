@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <link rel="stylesheet" href="assets/css/style.css?v=7">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315130f'/><path d='M8 22l5-9 3 5 2-3 6 7z' fill='%23e0745a'/><circle cx='22' cy='10' r='2.5' fill='%23ece6da'/></svg>">
 </head>
 <body>
@@ -42,9 +42,8 @@
     view links out to the UrbanHistory4D UH4D Browser (caption bar below the viewer).
     main.js swaps this placeholder for an iframe of the viewer.
     To use another URL, change data-src below.
-    data-autoload="hover" starts it when the mouse moves over it; phones get a
-    "Load the 3D viewer" button ("desktop" / "always" / "never" also work).
-    data-size, if set, is the download size shown on that button.
+    data-autoload="hover" starts it when the mouse moves over it; phones need a
+    tap on it ("desktop" / "always" / "never" also work). The moving hand on it is added by main.js.
   -->
   <div class="viewer-shell">
     <div class="viewer" id="viewer" data-src="viewer/fortepan3d.html" data-autoload="hover" aria-label="Interactive 3D viewer of historic camera positions">
@@ -52,12 +51,6 @@
         <!-- The viewer's initial view. After changing viewer-poster.jpg, run tools/make_thumbnails.py and increase the ?v= here. Google's credits must stay visible. -->
         <div class="poster" style="background-image:url('assets/img/figures/1400/viewer-poster.webp?v=2')"></div>
         <div class="poster-credit">Google | Google; Vexcel Imaging US, Inc.; Airbus</div>
-        <div class="viewer-card">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-          <h2>Interactive 3D viewer</h2>
-          <p>Walk through Budapest's past: thousands of historic photographs, placed where they were taken on a 3D map of the city today.</p>
-          <span class="pill">Loading</span>
-        </div>
       </div>
     </div>
     <div class="viewer-caption">
@@ -311,7 +304,6 @@
           <div class="sv-card" role="status" aria-live="polite">
             <h4 id="sv-title">3D viewer</h4>
             <p id="sv-msg">Checking for published models&hellip;</p>
-            <button class="btn-light" id="sv-load" type="button" hidden>Load the 3D model</button>
           </div>
         </div>
       </div>
@@ -515,6 +507,6 @@
   <p class="cap"></p>
 </div>
 
-<script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/main.js?v=7"></script>
 </body>
 </html>

@@ -20,6 +20,15 @@
   const small = (folder, name, width) => `${IMG}${folder}/${width}/${name}.webp`;
   // What a scene's viewer shows first, from tools/render_viewer_posters.mjs. Increase the ?v= after rendering them again.
   const viewerPoster = (slug, suffix = '') => `${IMG}viewers/${slug}${suffix}.webp?v=1`;
+  // A button with a finger that moves back and forth, for the picture that covers a viewer: it shows that
+  // one can drag the scene. It has a text unless the viewer also starts by itself.
+  const movingFinger = startsByItself => {
+    const button = el('button', { class: 'viewer-hint load', type: 'button', ...(startsByItself ? { 'aria-label': 'Explore in 3D' } : {}) });
+    button.innerHTML = `
+      <span class="hint-hand"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8z"/><path d="M10 9v3M14 10v2M18 11v1.5"/></svg></span>
+      ${startsByItself ? '' : '<span class="hint-text">Tap to explore in 3D</span>'}`;
+    return button;
+  };
   // A progress bar for the picture that covers a viewer while it loads.
   const loadingBar = text => {
     const bar = el('i'), percent = el('span', { text: '0%' });
@@ -161,9 +170,9 @@
     const src = box.dataset.src;
     if (!src || location.protocol === 'file:') return;
     // The map costs money and several megabytes, so it does not start with the page: with a mouse,
-    // it starts when the pointer moves over it; there is a button for phones and slow links.
+    // it starts when the pointer moves over it; on phones and slow links, a tap or click starts it.
     // data-autoload: "hover" (default), "desktop" (with the page, on desktops without data
-    // saver), "always" or "never"; data-size: shown on the button.
+    // saver), "always" or "never".
     const mode = box.dataset.autoload || 'hover';
     const conn = navigator.connection || {};
     const cheap = !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
@@ -207,12 +216,11 @@
     });
 
     if (mode === 'always' || (mode === 'desktop' && desktop && cheap)) return start();
-    const size = box.dataset.size ? ` (${box.dataset.size})` : '';
-    const btn = el('button', { class: 'pill load', type: 'button', text: `Load the 3D viewer${size}` });
-    btn.addEventListener('click', start);
+    const hint = movingFinger(mode === 'hover' && cheap && matchMedia('(hover: hover) and (pointer: fine)').matches);
+    placeholder.append(hint);
+    placeholder.addEventListener('click', start);
     // Not for touch, where a scrolling finger would start it.
     if (mode === 'hover' && cheap) box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') start(); });
-    $('.viewer-card .pill', box)?.replaceWith(btn);
     // Once the page has loaded, get the viewer ready in the background. This requests nothing from
     // Google. Phones only download its code, because a running viewer needs memory.
     if (cheap && mode !== 'never') addEventListener('load', () => setTimeout(async () => {
@@ -508,7 +516,6 @@
   /* scenes/index.json; tools/prepare_viewer_scene.py writes them.       */
   /* ------------------------------------------------------------------ */
   const VIEWER_SCENES = SCENES.concat(EXTRA_SCENES);
-  const MB = b => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`;
   const WEBGL2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
   const HOVER_MS = 300;  // passing over a render does not start its viewer
   // slug -> {bytes, counts}
@@ -556,7 +563,9 @@
     const root = $('#scene-viewer');
     if (!root) return null;
     const host = $('#sv-host'), cover = $('#sv-cover'), poster = $('#sv-poster');
-    const title = $('#sv-title'), msg = $('#sv-msg'), loadBtn = $('#sv-load');
+    const card = $('.sv-card', cover), title = $('#sv-title'), msg = $('#sv-msg'), loadBtn = movingFinger(startsOnScroll);
+    loadBtn.id = 'sv-load';
+    cover.append(loadBtn);
     const note = $('#sv-note'), chips = $('#sv-chips');
 
     let index = {};
@@ -583,6 +592,7 @@
       title.textContent = name;
       msg.textContent = text;
       loadBtn.hidden = !canLoad;
+      card.hidden = canLoad;  // only for telling why there is no 3D view
       loadable = canLoad;
       cover.classList.toggle('loadable', canLoad);
       scrollWatch.poke();
@@ -604,7 +614,7 @@
       if (location.protocol === 'file:') return showCover(s.name, 'Serve the page over HTTP (for example python3 -m http.server) to load the 3D models.');
       if (!WEBGL2) return showCover(s.name, 'The 3D viewer needs a browser with WebGL2.');
       if (!info) return showCover(s.name, 'The 3D model of this scene will be published with the dataset.');
-      showCover(s.name, `${fmt(info.counts.images)} cameras and ${fmt(info.counts.points3D)} points, a ${MB(info.bytes.model)} download.`, true);
+      showCover(s.name, '', true);
     }
 
     function load(i) {

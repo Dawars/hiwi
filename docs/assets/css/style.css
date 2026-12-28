@@ -128,11 +128,11 @@ a:hover { text-decoration-thickness: 2px; }
   border: 1px solid rgba(255,255,255,0.08); border-bottom: 0;
 }
 .viewer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.viewer-placeholder { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; transition: opacity .5s; }
+.viewer-placeholder { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; cursor: pointer; transition: opacity .5s; }
 /* Once started, the picture stays until the map has loaded, and passes the mouse on to the viewer. */
 .viewer-placeholder.starting { pointer-events: none; }
-.viewer-placeholder.starting::after, .viewer-placeholder.starting .viewer-card { opacity: 0; }
-.viewer-placeholder::after, .viewer-card { transition: opacity .3s; }
+.viewer-placeholder.starting::after, .viewer-placeholder.starting .viewer-hint { opacity: 0; }
+.viewer-placeholder::after { transition: opacity .3s; }
 .viewer-placeholder.done { opacity: 0; }
 .viewer-progress {
   position: absolute; left: 50%; bottom: 34px; z-index: 3; transform: translateX(-50%); width: min(320px, 60%);
@@ -152,19 +152,25 @@ a:hover { text-decoration-thickness: 2px; }
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, rgba(13,12,10,0) 30%, rgba(13,12,10,.35) 100%);
 }
-.viewer-card {
-  position: relative; z-index: 2; text-align: center; max-width: 520px; padding: 28px 32px;
-  background: rgba(21,19,15,.72); border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+.viewer-hint {
+  position: relative; z-index: 2; display: grid; justify-items: center; min-width: 120px; padding: 12px 0;
+  background: none; border: 0; color: #fff; cursor: pointer; transition: opacity .3s;
 }
-.viewer-card .icon { width: 44px; height: 44px; margin: 0 auto 12px; color: #e0745a; }
-.viewer-card h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin: 0 0 8px; color: var(--dark-ink); }
-.viewer-card p { margin: 0; color: var(--dark-ink-2); font-size: 15px; line-height: 1.55; }
-.viewer-card .pill {
-  display: inline-block; margin-top: 16px; padding: 4px 12px; border-radius: 999px;
-  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
-  background: rgba(224,116,90,.15); color: #f0a08b; border: 1px solid rgba(224,116,90,.35);
+.viewer-hint[hidden] { display: none; }
+.viewer-hint:focus-visible { outline: 3px solid #f0a08b; outline-offset: 4px; border-radius: 8px; }
+.hint-hand { position: relative; width: 38px; height: 38px; animation: hint-drag 3.6s ease-in-out infinite; }
+.hint-hand svg {
+  display: block; width: 100%; height: 100%; fill: #fff; stroke: #1b1915; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.65)); transform-origin: 33% 8%; animation: hint-press 3.6s ease-in-out infinite;
 }
+/* The ring where the finger touches. */
+.hint-hand i { position: absolute; left: 12.5px; top: 1px; width: 0; height: 0; animation: hint-touch 3.6s ease-out infinite; }
+.hint-hand i::before { content: ""; position: absolute; inset: -13px; border-radius: 50%; border: 2px solid #fff; background: rgba(255,255,255,.3); }
+.hint-text { margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: rgba(20,22,25,.8); font: 600 14px/1.2 var(--sans); white-space: nowrap; }
+@keyframes hint-drag { 0%, 14% { transform: translateX(-32px); } 48%, 58% { transform: translateX(36px); } 92%, 100% { transform: translateX(-32px); } }
+@keyframes hint-press { 0%, 100% { transform: scale(1.12); } 12%, 90% { transform: scale(1); } }
+@keyframes hint-touch { 0%, 6% { opacity: 0; transform: scale(.3); } 14%, 88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .hint-hand, .hint-hand svg, .hint-hand i { animation: none; } }
 .viewer-legend {
   position: absolute; left: 16px; bottom: 14px; z-index: 2;
   display: flex; gap: 14px; font-size: 12.5px; color: var(--dark-ink-2);
@@ -574,8 +580,6 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 .dstable td:first-child { white-space: normal; min-width: 130px; }
 
 /* UH4D Browser link: viewer card and caption bar */
-.viewer-card .viewer-alt { margin-top: 16px; font-size: 14px; }
-.viewer-card .viewer-alt a { color: #f0a08b; }
 .viewer-caption {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px;
   padding: 11px 16px; background: #1b1915; border: 1px solid rgba(255,255,255,0.08); border-top: 0;
@@ -600,7 +604,7 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 }
 /* While the scene loads, the picture passes the mouse on to the viewer. */
 .sv-cover.starting { pointer-events: none; }
-.sv-cover.starting .sv-card { display: none; }
+.sv-cover.starting .viewer-hint { opacity: 0; }
 .sv-cover[hidden] { display: none; }
 .sv-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sv-card {
@@ -622,7 +626,7 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 }
 .scene-3d:hover { border-color: var(--ink-3); }
 .scene-3d:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.sv-card [hidden] { display: none; }
+.sv-card[hidden] { display: none; }
 .scene-viewer { scroll-margin-top: 76px; }
 .chips-row .sv-sep { width: auto; margin-left: 10px; }
 .fig[data-scene3d] { position: relative; }
@@ -651,18 +655,6 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 /* Phones held sideways: leave some of the page visible, since dragging in the viewer does not scroll the page */
 @media (max-height: 500px) {
   .viewer { height: calc(100vh - 130px); min-height: 200px; }
-}
-.viewer-card button.pill.load {
-  cursor: pointer; font: 600 13px var(--sans); letter-spacing: .04em; text-transform: none;
-  padding: 9px 18px; margin-top: 18px; background: #e0745a; color: #1a0f0a; border-color: #e0745a;
-}
-.viewer-card button.pill.load:hover { background: #ea8a72; border-color: #ea8a72; }
-.viewer-card button.pill.load:focus-visible { outline: 3px solid #f0a08b; outline-offset: 2px; }
-@media (max-width: 560px) {
-  .viewer-card { margin: 0 16px; padding: 18px 20px 20px; }
-  .viewer-card .icon { display: none; }
-  .viewer-card h2 { font-size: 21px; }
-  .viewer-card p { font-size: 14px; }
 }
 .sv-cover.loadable { cursor: pointer; }
 /* Leave room beside the viewer to scroll the page with a finger */
