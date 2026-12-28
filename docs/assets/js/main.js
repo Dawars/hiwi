@@ -27,8 +27,15 @@
     frame.append(button);
     return button;
   };
+  // Resolves when the code of the viewers has loaded, which all of them share: when it was downloaded in
+  // advance, or when the first viewer sends a message. Their maps and scenes may still be loading.
+  let viewerCodeLoaded;
+  const viewerCode = new Promise(resolve => { viewerCodeLoaded = resolve; });
+  addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.type === 'colmap-review') viewerCodeLoaded();
+  });
   // A finger above a viewer, to show that one can drag the scene. It is there from the start, and moves back
-  // and forth from when the viewer has loaded until somebody uses the viewer.
+  // and forth from when the viewers' code has loaded until somebody uses the viewer.
   const movingFinger = frame => {
     const finger = el('div', { class: 'viewer-hint', 'aria-hidden': 'true' });
     finger.innerHTML = `<span class="hint-hand"><i></i><svg viewBox="0 0 24 24"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8z"/><path d="M10 9v3M14 10v2M18 11v1.5"/></svg></span>`;
@@ -39,8 +46,11 @@
       finger.classList.add('play');
       inView.disconnect();
     }, { threshold: 1 });
+    viewerCode.then(() => inView.observe(finger));
+    const dismiss = () => { used = true; finger.classList.remove('shown'); };
     const watched = new WeakSet();
     return {
+      dismiss,
       show() { if (!used) finger.classList.add('shown'); },
       hide() { finger.classList.remove('shown'); },
       // To be called when the viewer in `iframe` starts loading. It is on the same origin, so its events can be observed.
@@ -49,13 +59,12 @@
         if (watched.has(view.document)) return;
         watched.add(view.document);
         for (const type of ['pointerdown', 'wheel', 'keydown']) {
-          view.addEventListener(type, () => { used = true; finger.classList.remove('shown'); }, { capture: true, passive: true, once: true });
+          view.addEventListener(type, dismiss, { capture: true, passive: true, once: true });
         }
       },
       // To be called when the viewer has loaded, or failed to.
       loaded(iframe) {
         if (iframe.contentDocument.querySelector('.colmap-review-status-error')) this.hide();
-        else inView.observe(finger);
       },
     };
   };
@@ -231,10 +240,7 @@
       placeholder.append(progress.element);
       button?.remove();
       if (!iframe) addViewer(false);
-      else if (waiting) {
-        finger.watch(iframe);
-        tellToStart();
-      }
+      else if (waiting) tellToStart();
       setTimeout(finish, SHOW_ANYWAY_MS);
     }
     function finish() {
@@ -243,7 +249,7 @@
     }
     addEventListener('message', e => {
       if (!iframe || e.source !== iframe.contentWindow || e.origin !== location.origin || !e.data || e.data.type !== 'colmap-review') return;
-      if (started) finger.watch(iframe);
+      finger.watch(iframe);
       if (e.data.event === 'waiting') {
         waiting = true;
         if (started) tellToStart();
@@ -255,7 +261,7 @@
 
     if (mode === 'always' || (mode === 'desktop' && desktop && cheap)) return start();
     button = startButton(box, mode === 'hover' && cheap && matchMedia('(hover: hover) and (pointer: fine)').matches);
-    box.addEventListener('click', start);
+    box.addEventListener('click', () => { finger.dismiss(); start(); });
     // Not for touch, where a scrolling finger would start it.
     if (mode === 'hover' && cheap) box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') start(); });
     // Once the page has loaded, get the viewer ready in the background. This requests nothing from
@@ -268,6 +274,7 @@
       const doc = new DOMParser().parseFromString(await (await get(page)).text(), 'text/html');
       const script = doc.querySelector('script[src]');
       if (script) await (await get(new URL(script.getAttribute('src'), page))).blob();
+      viewerCodeLoaded();
     }, 500), { once: true });
   })();
 
@@ -680,7 +687,7 @@
       if (e.data.event === 'ready' || e.data.event === 'used') cover.hidden = true;
       if (e.data.event === 'ready') finger.loaded(e.source.frameElement);
     });
-    loadBtn.addEventListener('click', e => { e.stopPropagation(); if (loadable) load(current); });
+    loadBtn.addEventListener('click', e => { e.stopPropagation(); finger.dismiss(); if (loadable) load(current); });
     new IntersectionObserver(entries => {
       inView = entries[entries.length - 1].intersectionRatio >= 0.5;
       scrollWatch.poke();
@@ -691,7 +698,7 @@
       if (e.pointerType === 'mouse' && loadable) hoverTimer = setTimeout(() => { if (loadable) load(current); }, HOVER_MS);
     });
     cover.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-    cover.addEventListener('click', () => { if (loadable) load(current); });
+    cover.addEventListener('click', () => { if (loadable) { finger.dismiss(); load(current); } });
 
     // Start on the first scene that has a published model (or the first scene if none has one).
     ready.then(() => { if (current < 0) select(Math.max(0, VIEWER_SCENES.findIndex(s => index[s.slug]))); });
