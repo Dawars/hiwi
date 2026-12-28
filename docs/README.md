@@ -65,7 +65,7 @@ page embeds it in iframes (`SceneViewer` and `MiniViewer` in `assets/js/main.js`
 
 - `?scene=<slug>&ui=page` in "Explore the sparse reconstructions". The page has its own scene list, so the viewer shows none.
 - `?scene=<slug>&ui=compact` for the small viewers on the scene cards and on the Vienna and Prague figures, without logo,
-  legend and scene list. They zoom only after a press inside them, so scrolling over one scrolls the page. At most 3 stay
+  legend and scene list, and on white like the renders. They zoom only after a press inside them, so scrolling over one scrolls the page. At most 3 stay
   live, because browsers limit WebGL contexts.
 - Without `ui`, it shows everything, for opening it directly.
 
