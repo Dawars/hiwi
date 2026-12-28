@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315130f'/><path d='M8 22l5-9 3 5 2-3 6 7z' fill='%23e0745a'/><circle cx='22' cy='10' r='2.5' fill='%23ece6da'/></svg>">
 </head>
 <body>
@@ -307,7 +307,7 @@
       <div class="sv-stage">
         <div id="sv-host" class="sv-host"></div>
         <div class="sv-cover" id="sv-cover">
-          <img id="sv-poster" alt="">
+          <img id="sv-poster" loading="lazy" alt="">
           <div class="sv-card" role="status" aria-live="polite">
             <h4 id="sv-title">3D viewer</h4>
             <p id="sv-msg">Checking for published models&hellip;</p>
@@ -452,8 +452,8 @@
     <div class="split" style="margin-top:28px">
       <div class="reveal">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <figure class="fig" data-scene3d="vienna"><img class="zoomable" loading="lazy" src="assets/img/figures/vienna.jpg" alt="Sparse reconstruction of a Vienna scene with training and test cameras" data-caption="Vienna reconstruction. Train views in red, test views in blue (Figure S2)."><figcaption><b>Vienna</b></figcaption></figure>
-          <figure class="fig" data-scene3d="prague"><img class="zoomable" loading="lazy" src="assets/img/figures/prague.jpg" alt="Sparse reconstruction of a Prague scene with training and test cameras" data-caption="Prague reconstruction. Train views in red, test views in blue (Figure S2)."><figcaption><b>Prague</b></figcaption></figure>
+          <figure class="fig" data-scene3d="vienna"><img class="zoomable" loading="lazy" width="720" height="468" src="assets/img/viewers/vienna.webp?v=1" data-full="assets/img/figures/vienna.jpg" alt="Sparse reconstruction of a Vienna scene with training and test cameras" data-caption="Vienna reconstruction. Train views in red, test views in blue (Figure S2)."><figcaption><b>Vienna</b></figcaption></figure>
+          <figure class="fig" data-scene3d="prague"><img class="zoomable" loading="lazy" width="720" height="468" src="assets/img/viewers/prague.webp?v=1" data-full="assets/img/figures/prague.jpg" alt="Sparse reconstruction of a Prague scene with training and test cameras" data-caption="Prague reconstruction. Train views in red, test views in blue (Figure S2)."><figcaption><b>Prague</b></figcaption></figure>
         </div>
         <div class="table-scroll" style="margin-top:18px">
           <table>
@@ -515,6 +515,6 @@
   <p class="cap"></p>
 </div>
 
-<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/main.js?v=5"></script>
 </body>
 </html>

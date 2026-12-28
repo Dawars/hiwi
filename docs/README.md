@@ -63,7 +63,7 @@ requests: about one each time a visitor loads the viewer. Without a key, the pho
   `main.js`). Google is only contacted when a visitor starts the viewer.
 - The pages in `docs/viewer/` show a progress bar themselves until the script has loaded, and request the script and the
   data at the same time. When you replace `colmapReview.js`, increase its `?v=`, which each page has twice.
-- The grids show small WebP copies. After changing photographs, scene renders, the teaser or the viewer's placeholder, run
+- The grids show small WebP copies. After changing photographs, the teaser or the viewer's placeholder, run
   `python3 tools/make_thumbnails.py` (needs Pillow), and update `photoHeights` in `main.js` if it prints other values.
 
 ## Viewer of the reconstructions
@@ -131,10 +131,12 @@ drawn over it: each circle should sit at the apex of a drawn frustum. A fit take
 The full-size renders are the PNGs in each scene folder of `10_test_scenes_fortepan_1000_3000_100_noignore`
 (`*_34view*_color.png`; `preview3.png` for Vienna and Prague).
 Vienna and Prague (slugs `vienna`, `prague`) are extra viewer scenes from "Beyond Budapest"; they are listed in
-`EXTRA_SCENES` in `assets/js/main.js`, and use the Figure S2 renders as their poster.
+`EXTRA_SCENES` in `assets/js/main.js`, and are shown in "Beyond Budapest".
 
 Then run `python3 tools/compact_scene_models.py`, which makes the models about 3.5 times smaller by leaving out what the
 viewer does not show (needs only numpy), and `python3 tools/make_scene_previews.py` for the previews of the small viewers.
+Last, run `node tools/render_viewer_posters.mjs <chromium>` while the page is served. It renders the pictures that are shown
+until a viewer has loaded (`docs/assets/img/viewers/`), from the same view.
 
 Size budget: GitHub Pages allows 1 GB per site and a soft 100 GB of traffic a month. The script prints the total.
 The viewer only loads scenes from the page's own origin.

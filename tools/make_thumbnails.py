@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 
 IMG = Path(__file__).resolve().parent.parent / "docs" / "assets" / "img"
-WIDTHS = {"photos": (120, 480), "scenes": (720,), "teaser": (720,), "figures": (1400,)}
+WIDTHS = {"photos": (120, 480), "teaser": (720,), "figures": (1400,)}
 
 
 def main():
@@ -23,8 +23,6 @@ def main():
     heights = collections.defaultdict(list)
     for folder, widths in WIDTHS.items():
         for src in sorted((IMG / folder).glob("*.jpg")):
-            if folder == "scenes" and src.stem.endswith("-top"):  # only shown in the lightbox
-                continue
             if folder == "figures" and src.stem != "viewer-poster":
                 continue
             with Image.open(src) as im:

@@ -18,6 +18,16 @@
   const fmt = n => n.toLocaleString('en-US');
   // Small copies of the photographs and scene renders, made by tools/make_thumbnails.py.
   const small = (folder, name, width) => `${IMG}${folder}/${width}/${name}.webp`;
+  // What a scene's viewer shows first, from tools/render_viewer_posters.mjs. Increase the ?v= after rendering them again.
+  const viewerPoster = (slug, suffix = '') => `${IMG}viewers/${slug}${suffix}.webp?v=1`;
+  // A progress bar for the picture that covers a viewer while it loads.
+  const loadingBar = text => {
+    const bar = el('i'), percent = el('span', { text: '0%' });
+    return {
+      element: el('div', { class: 'viewer-progress', role: 'status' }, el('div', {}, document.createTextNode(`${text} `), percent), el('div', { class: 'track' }, bar)),
+      set(fraction) { bar.style.width = percent.textContent = `${Math.round(100 * fraction)}%`; },
+    };
+  };
   const fortepanUrl = id => `https://fortepan.hu/en/photos/?id=${id}`;
 
   /* ------------------------------------------------------------------ */
@@ -60,8 +70,8 @@
 
   // Scenes outside the benchmark that the 3D viewer can also show ("Beyond Budapest", Figure S2).
   const EXTRA_SCENES = [
-    { slug: 'vienna', name: 'Vienna', short: 'Vienna', poster: 'figures/vienna.jpg' },
-    { slug: 'prague', name: 'Prague', short: 'Prague', poster: 'figures/prague.jpg' },
+    { slug: 'vienna', name: 'Vienna', short: 'Vienna' },
+    { slug: 'prague', name: 'Prague', short: 'Prague' },
   ];
 
   const METHODS = [
@@ -159,8 +169,7 @@
     const cheap = !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
     const desktop = matchMedia('(pointer: fine) and (min-width: 821px)').matches;
     const placeholder = $('.viewer-placeholder', box);
-    const bar = el('i'), percent = el('span', { text: '0%' });
-    const progress = el('div', { class: 'viewer-progress', role: 'status' }, el('div', {}, document.createTextNode('Loading the 3D map '), percent), el('div', { class: 'track' }, bar));
+    const progress = loadingBar('Loading the 3D map');
     const SHOW_ANYWAY_MS = 25000;
     let iframe = null, waiting = false, started = false;
 
@@ -178,7 +187,7 @@
       started = true;
       // The placeholder shows the same view as the viewer, so its picture stays until the map has loaded.
       placeholder.classList.add('starting');
-      placeholder.append(progress);
+      placeholder.append(progress.element);
       if (!iframe) addViewer(false);
       else if (waiting) tellToStart();
       setTimeout(finish, SHOW_ANYWAY_MS);
@@ -193,9 +202,7 @@
         waiting = true;
         if (started) tellToStart();
       }
-      if (e.data.event === 'progress') {
-        bar.style.width = percent.textContent = `${Math.round(100 * e.data.fraction)}%`;
-      }
+      if (e.data.event === 'progress') progress.set(e.data.fraction);
       if (e.data.event === 'ready' || (e.data.event === 'used' && started)) finish();
     });
 
@@ -553,7 +560,7 @@
     const note = $('#sv-note'), chips = $('#sv-chips');
 
     let index = {};
-    let current = -1, shown = -1, loadable = false, hoverTimer = 0, inView = false;
+    let current = -1, shown = -1, loadable = false, hoverTimer = 0, inView = false, progress = null;
 
     VIEWER_SCENES.forEach((s, i) => {
       if (i === SCENES.length) chips.append(el('span', { class: 'label sv-sep', text: 'Beyond' }));
@@ -564,8 +571,15 @@
 
     const ready = sceneIndex.then(ix => { index = ix; });
 
+    function showPoster(s) {
+      const src = viewerPoster(s.slug, '-large');
+      if (poster.getAttribute('src') !== src) poster.src = src;
+    }
+
     function showCover(name, text, canLoad = false) {
       cover.hidden = false;
+      cover.classList.remove('starting');
+      progress?.element.remove();
       title.textContent = name;
       msg.textContent = text;
       loadBtn.hidden = !canLoad;
@@ -586,7 +600,7 @@
       host.replaceChildren();
       shown = -1;
       note.textContent = '';
-      poster.src = `${IMG}${s.poster || `scenes/${s.slug}.jpg`}`;
+      showPoster(s);
       if (location.protocol === 'file:') return showCover(s.name, 'Serve the page over HTTP (for example python3 -m http.server) to load the 3D models.');
       if (!WEBGL2) return showCover(s.name, 'The 3D viewer needs a browser with WebGL2.');
       if (!info) return showCover(s.name, 'The 3D model of this scene will be published with the dataset.');
@@ -599,10 +613,21 @@
       shown = i;
       loadable = false;
       host.replaceChildren(viewerFrame(s.slug, s.name, 'page'));
-      cover.hidden = true;
+      // The picture shows the same as the viewer, so it stays until the scene has loaded.
+      showPoster(s);
+      progress?.element.remove();
+      progress = loadingBar('Loading the scene');
+      cover.append(progress.element);
+      cover.classList.add('starting');
+      cover.hidden = false;
       note.textContent = `${s.name}: ${fmt(c.images)} cameras and ${fmt(c.points3D)} points` +
         (c.points3D < c.points3D_in_source ? ` (thinned from ${fmt(c.points3D_in_source)} for the web).` : '.');
     }
+    addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'colmap-review' || e.source !== host.querySelector('iframe')?.contentWindow) return;
+      if (e.data.event === 'progress') progress.set(e.data.fraction);
+      if (e.data.event === 'ready' || e.data.event === 'used') cover.hidden = true;
+    });
     loadBtn.addEventListener('click', e => { e.stopPropagation(); if (loadable) load(current); });
     new IntersectionObserver(entries => {
       inView = entries[entries.length - 1].intersectionRatio >= 0.5;
@@ -775,7 +800,7 @@
       ].concat([1, 2, 3, 4, 5, 6].map(j => ({ src: `${IMG}photos/${s.slug}-${j}.jpg`, caption: `${s.name} · CC BY-SA 3.0`, fortepan: s.photoIds[j - 1] })));
       const mini = el('div', { class: 'mini' }, ...[1, 2, 3, 4, 5, 6].map(j =>
         el('img', { loading: 'lazy', src: small('photos', `${s.slug}-${j}`, 120), alt: '' })));
-      const thumb = el('div', { class: 'thumb' }, el('img', { loading: 'lazy', src: small('scenes', s.slug, 720), alt: `Sparse reconstruction of ${s.name} with camera positions` }));
+      const thumb = el('div', { class: 'thumb' }, el('img', { loading: 'lazy', src: viewerPoster(s.slug), alt: `Sparse reconstruction of ${s.name} with camera positions` }));
       const card = el('button', { class: 'scene', type: 'button', 'aria-label': `${s.name}: open the reconstruction and example photographs` },
         thumb,
         el('div', { class: 'meta' },

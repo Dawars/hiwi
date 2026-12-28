@@ -592,14 +592,17 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 .scene-viewer h3 { margin-top: 0; }
 .sv-intro { max-width: 760px; font-size: 15.5px; }
 .sv-stage { position: relative; height: min(760px, calc(100vh - 8rem)); min-height: 320px; }
-.sv-host { height: 100%; background: #15171a; border-radius: 0.45rem; overflow: hidden; }
+.sv-host { height: 100%; background: #0b0c0e; border-radius: 0.45rem; overflow: hidden; }
 .sv-host iframe, .mini3d iframe { display: block; width: 100%; height: 100%; border: 0; }
 .sv-cover {
   position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 24px;
-  background: #fff; border: 1px solid var(--rule); border-radius: 0.45rem; overflow: hidden;
+  background: #0b0c0e; border-radius: 0.45rem; overflow: hidden;
 }
+/* While the scene loads, the picture passes the mouse on to the viewer. */
+.sv-cover.starting { pointer-events: none; }
+.sv-cover.starting .sv-card { display: none; }
 .sv-cover[hidden] { display: none; }
-.sv-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.sv-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sv-card {
   position: relative; max-width: 440px; text-align: center; padding: 22px 28px 24px;
   background: rgba(255, 253, 249, .94); border: 1px solid var(--rule); border-radius: 12px;
@@ -623,6 +626,7 @@ td.emo { font-size: 15px; letter-spacing: 2px; }
 .scene-viewer { scroll-margin-top: 76px; }
 .chips-row .sv-sep { width: auto; margin-left: 10px; }
 .fig[data-scene3d] { position: relative; }
+.fig[data-scene3d] img { height: auto; }
 
 /* Small 3D viewers over the renders (main.js, MiniViewer) */
 .mini3d-target { cursor: pointer; }
