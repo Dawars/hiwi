@@ -16,6 +16,8 @@
     return n;
   };
   const fmt = n => n.toLocaleString('en-US');
+  // Small copies of the photographs and scene renders, made by tools/make_thumbnails.py.
+  const small = (folder, name, width) => `${IMG}${folder}/${width}/${name}.webp`;
   const fortepanUrl = id => `https://fortepan.hu/en/photos/?id=${id}`;
 
   /* ------------------------------------------------------------------ */
@@ -24,36 +26,42 @@
 
   // Table S3 statistics and Section 4 scene descriptions, in benchmark order.
   const SCENES = [
-    { slug: 'heroes-square', testId: 39757, photoIds: [51013, 4462, 67623, 19912, 5500, 54585], name: 'Heroes’ Square', short: 'Heroes’ Sq.',
+    { slug: 'heroes-square', testId: 39757, photoIds: [51013, 4462, 67623, 19912, 5500, 54585], photoHeights: [525, 1113, 584, 1095, 660, 611], name: 'Heroes’ Square', short: 'Heroes’ Sq.',
       desc: 'Compact scene with simple geometry and one large temporary scaffolding; stable despite sparse coverage.',
       cams: 208, points: 174752, area: '160K', track: 3.50, reproj: 0.81 },
-    { slug: 'ferenciek-square', testId: 227836, photoIds: [15187, 130654, 253574, 253424, 95210, 253269], name: 'Ferenciek Square', short: 'Ferenciek Sq.',
+    { slug: 'ferenciek-square', testId: 227836, photoIds: [15187, 130654, 253574, 253424, 95210, 253269], photoHeights: [1268, 1338, 1102, 893, 592, 755], name: 'Ferenciek Square', short: 'Ferenciek Sq.',
       desc: 'Long, linear street opening toward the Danube; depth discontinuities and limited overlap.',
       cams: 553, points: 819988, area: '90K', track: 2.77, reproj: 0.79 },
-    { slug: 'deak-ferenc-square', testId: 209230, photoIds: [91417, 252190, 195381, 200291, 252084, 121068], name: 'Deák Ferenc Square', short: 'Deák Sq.',
+    { slug: 'deak-ferenc-square', testId: 209230, photoIds: [91417, 252190, 195381, 200291, 252084, 121068], photoHeights: [614, 885, 934, 590, 698, 600], name: 'Deák Ferenc Square', short: 'Deák Sq.',
       desc: 'Several prominent buildings and a small park with few observations; hard for open-space consistency.',
       cams: 170, points: 298045, area: '78K', track: 2.94, reproj: 0.80 },
-    { slug: 'fishermens-bastion', testId: 53042, photoIds: [100933, 96590, 74973, 195125, 50423, 46923], name: 'Fishermen’s Bastion', short: 'Fishermen’s B.',
+    { slug: 'fishermens-bastion', testId: 53042, photoIds: [100933, 96590, 74973, 195125, 50423, 46923], photoHeights: [720, 589, 737, 861, 577, 561], name: 'Fishermen’s Bastion', short: 'Fishermen’s B.',
       desc: 'Locally accurate but globally inconsistent geometry: repeated architecture and strong viewpoint diversity.',
       cams: 593, points: 859369, area: '50K', track: 3.22, reproj: 0.80 },
-    { slug: 'blaha-lujza-square', testId: 201867, photoIds: [183723, 97163, 252300, 252477, 207303, 129553], name: 'Blaha Lujza Square', short: 'Blaha Lujza Sq.',
+    { slug: 'blaha-lujza-square', testId: 201867, photoIds: [183723, 97163, 252300, 252477, 207303, 129553], photoHeights: [597, 841, 811, 657, 548, 578], name: 'Blaha Lujza Square', short: 'Blaha Lujza Sq.',
       desc: 'An extended version of the National Theatre scene from Coloring the Past: longer time span, more varied viewpoints.',
       cams: 607, points: 1043938, area: '135K', track: 2.85, reproj: 0.79 },
-    { slug: 'szell-kalman-square', testId: 253524, photoIds: [206799, 42501, 253525, 96620, 16775, 253609], name: 'Széll Kálmán Square', short: 'Széll Kálmán Sq.',
+    { slug: 'szell-kalman-square', testId: 253524, photoIds: [206799, 42501, 253525, 96620, 16775, 253609], photoHeights: [664, 564, 577, 763, 576, 701], name: 'Széll Kálmán Square', short: 'Széll Kálmán Sq.',
       desc: 'Large, dynamic urban square with constant structural change at its centre.',
       cams: 218, points: 340112, area: '50K', track: 2.96, reproj: 0.81 },
-    { slug: 'puskas-stadium', testId: 218357, photoIds: [185553, 185555, 51082, 115358, 41821, 114880], name: 'Ferenc Puskás Stadium', short: 'Puskás Stadium',
+    { slug: 'puskas-stadium', testId: 218357, photoIds: [185553, 185555, 51082, 115358, 41821, 114880], photoHeights: [601, 600, 553, 673, 561, 540], name: 'Ferenc Puskás Stadium', short: 'Puskás Stadium',
       desc: 'Dense coverage, but strong occlusion from crowds.',
       cams: 119, points: 151796, area: '126K', track: 2.85, reproj: 0.80 },
-    { slug: 'buda-hill-overview', testId: 191163, photoIds: [54118, 21412, 277670, 3992, 19065, 44485], name: 'Buda Hill Overview', short: 'Buda Hill',
+    { slug: 'buda-hill-overview', testId: 191163, photoIds: [54118, 21412, 277670, 3992, 19065, 44485], photoHeights: [616, 619, 575, 759, 592, 592], name: 'Buda Hill Overview', short: 'Buda Hill',
       desc: 'Wide panorama of the hilly side of the city from a single vantage point; strong terrain variation.',
       cams: 112, points: 136935, area: '840K', track: 3.01, reproj: 0.82 },
-    { slug: 'parliament', testId: 197064, photoIds: [47439, 265147, 20774, 118606, 24419, 31899], name: 'Parliament', short: 'Parliament',
+    { slug: 'parliament', testId: 197064, photoIds: [47439, 265147, 20774, 118606, 24419, 31899], photoHeights: [557, 608, 610, 558, 650, 637], name: 'Parliament', short: 'Parliament',
       desc: 'Highly photographed landmark with doppelganger issues, plus a neighbouring square through a narrow street.',
       cams: 293, points: 378939, area: '180K', track: 3.25, reproj: 0.80 },
-    { slug: 'kalvin-square', testId: 3559, photoIds: [209183, 82658, 265787, 66187, 82567, 25752], name: 'Kálvin Square', short: 'Kálvin Sq.',
+    { slug: 'kalvin-square', testId: 3559, photoIds: [209183, 82658, 265787, 66187, 82567, 25752], photoHeights: [789, 707, 595, 836, 566, 657], name: 'Kálvin Square', short: 'Kálvin Sq.',
       desc: 'Multiple temporal changes: two buildings differ significantly across decades.',
       cams: 275, points: 487031, area: '66K', track: 2.84, reproj: 0.79 },
+  ];
+
+  // Scenes outside the benchmark that the 3D viewer can also show ("Beyond Budapest", Figure S2).
+  const EXTRA_SCENES = [
+    { slug: 'vienna', name: 'Vienna', short: 'Vienna', poster: 'figures/vienna.jpg' },
+    { slug: 'prague', name: 'Prague', short: 'Prague', poster: 'figures/prague.jpg' },
   ];
 
   const METHODS = [
@@ -142,10 +150,11 @@
     if (!box) return;
     const src = box.dataset.src;
     if (!src || location.protocol === 'file:') return;
-    // The viewer pulls camera thumbnails and map tiles, so it starts by itself only on a
-    // desktop-class device without data saver; phones and slow links get a button.
-    // data-autoload: "desktop" (default), "always" or "never"; data-size: shown on the button.
-    const mode = box.dataset.autoload || 'desktop';
+    // The viewer pulls map tiles, so it does not start with the page: with a mouse, it
+    // starts when the pointer moves over it; there is a button for phones and slow links.
+    // data-autoload: "hover" (default), "desktop" (with the page, on desktops without data
+    // saver), "always" or "never"; data-size: shown on the button.
+    const mode = box.dataset.autoload || 'hover';
     const conn = navigator.connection || {};
     const cheap = !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
     const desktop = matchMedia('(pointer: fine) and (min-width: 821px)').matches;
@@ -154,17 +163,31 @@
       src, title: 'Interactive 3D viewer of historic camera positions in Budapest',
       allow: 'fullscreen; xr-spatial-tracking', loading: 'eager',
     }));
-    fetch(src, { method: 'HEAD', cache: 'no-store' })
-      .then(r => {
-        if (!r.ok) return;
-        if (auto) return start();
-        const size = box.dataset.size ? ` (${box.dataset.size})` : '';
-        const btn = el('button', { class: 'pill load', type: 'button', text: `Load the 3D viewer${size}` });
-        btn.addEventListener('click', start);
-        $('.viewer-card .pill', box)?.replaceWith(btn);
-        $('.viewer-card .viewer-alt', box)?.remove();
-      })
-      .catch(() => { /* keep placeholder */ });
+    if (auto) return start();
+    const size = box.dataset.size ? ` (${box.dataset.size})` : '';
+    const btn = el('button', { class: 'pill load', type: 'button', text: `Load the 3D viewer${size}` });
+    btn.addEventListener('click', start);
+    if (mode === 'hover' && cheap) {
+      // Not for touch, where a scrolling finger would start it.
+      const onPointer = (event) => {
+        if (event.pointerType !== 'mouse') return;
+        box.removeEventListener('pointerover', onPointer);
+        start();
+      };
+      box.addEventListener('pointerover', onPointer);
+    }
+    $('.viewer-card .pill', box)?.replaceWith(btn);
+    // Once the page has loaded, download the viewer in the background, so that it starts at once. This
+    // requests nothing from Google. The photo positions are only downloaded where a mouse can start it.
+    if (cheap && mode !== 'never') addEventListener('load', () => setTimeout(async () => {
+      const get = url => fetch(url, { priority: 'low' });
+      const page = new URL(src, document.baseURI);
+      const doc = new DOMParser().parseFromString(await (await get(page)).text(), 'text/html');
+      const script = doc.querySelector('script[src]'), config = doc.querySelector('script[type="application/json"]');
+      if (script) await (await get(new URL(script.getAttribute('src'), page))).blob();
+      const poses = config && JSON.parse(config.textContent).poses;
+      if (desktop && poses) await (await get(new URL(poses.url, page))).blob();
+    }, 500), { once: true });
   })();
 
   /* ------------------------------------------------------------------ */
@@ -217,7 +240,7 @@
   document.querySelectorAll('img.zoomable').forEach(im => {
     im.tabIndex = 0;
     im.setAttribute('role', 'button');
-    const go = () => Lightbox.open([{ src: im.currentSrc || im.src, caption: im.dataset.caption || im.alt, alt: im.alt }]);
+    const go = () => Lightbox.open([{ src: im.dataset.full || im.currentSrc || im.src, caption: im.dataset.caption || im.alt, alt: im.alt }]);
     im.addEventListener('click', go);
     im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
@@ -358,7 +381,7 @@
   /* Photo wall (Figure S4)                                              */
   /* ------------------------------------------------------------------ */
   const PHOTOS = [];
-  SCENES.forEach(s => { for (let j = 1; j <= 6; j++) PHOTOS.push({ src: `${IMG}photos/${s.slug}-${j}.jpg`, caption: `${s.name} · CC BY-SA 3.0`, scene: s.name, fortepan: s.photoIds[j - 1] }); });
+  SCENES.forEach(s => { for (let j = 1; j <= 6; j++) PHOTOS.push({ src: `${IMG}photos/${s.slug}-${j}.jpg`, name: `${s.slug}-${j}`, height: s.photoHeights[j - 1], caption: `${s.name} · CC BY-SA 3.0`, scene: s.name, fortepan: s.photoIds[j - 1] }); });
   (function initPhotoWall() {
     const wall = $('#photowall');
     if (!wall) return;
@@ -368,7 +391,8 @@
     order.forEach(i => {
       const p = PHOTOS[i];
       const a = el('a', { href: p.src, 'aria-label': `Historic photograph, ${p.scene}` },
-        el('img', { src: p.src, alt: `Historic photograph of ${p.scene}`, loading: 'lazy' }),
+        // With the size, the browser knows which photos are in view, and loads only those. `loading` must come first.
+        el('img', { loading: 'lazy', width: 900, height: p.height, src: small('photos', p.name, 480), alt: `Historic photograph of ${p.scene}` }),
         el('span', { text: p.scene }));
       a.addEventListener('click', e => { e.preventDefault(); Lightbox.open(PHOTOS, i); });
       wall.append(a);
@@ -441,189 +465,155 @@
   })();
 
   /* ------------------------------------------------------------------ */
-  /* COLMAP 3D Web Viewer for the benchmark scenes                       */
-  /* Models: <data-base>/index.json, <data-base>/<slug>/manifest.json,   */
-  /* written by tools/prepare_viewer_scene.py. Plain static files.       */
+  /* 3D viewers of the reconstructions                                   */
+  /* All of them are viewer/index.html (by Benaco) in an iframe:         */
+  /* ?scene=<slug>&ui=page for the big one, ui=compact for the small     */
+  /* ones on the renders. The models are in scenes/<slug>/, listed in    */
+  /* scenes/index.json; tools/prepare_viewer_scene.py writes them.       */
   /* ------------------------------------------------------------------ */
+  const VIEWER_SCENES = SCENES.concat(EXTRA_SCENES);
+  const MB = b => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`;
+  const WEBGL2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
+  const HOVER_MS = 300;  // passing over a render does not start its viewer
+  // slug -> {bytes, counts}
+  const sceneIndex = location.protocol === 'file:' ? Promise.resolve({}) :
+    fetch(new URL('scenes/index.json', document.baseURI)).then(r => (r.ok ? r.json() : {})).then(j => j.scenes || {}).catch(() => ({}));
+  const viewerFrame = (slug, name, ui) => el('iframe', {
+    src: `viewer/index.html?scene=${encodeURIComponent(slug)}&ui=${ui}`, title: `3D reconstruction of ${name}`, allow: 'fullscreen',
+  });
+
   const SceneViewer = (function () {
     const root = $('#scene-viewer');
     if (!root) return null;
-    const host = $('#colmap-host'), cover = $('#sv-cover'), poster = $('#sv-poster');
-    const title = $('#sv-title'), msg = $('#sv-msg'), bar = $('#sv-progress'), loadBtn = $('#sv-load');
-    const note = $('#sv-note'), chips = $('#sv-chips'), legend = $('#sv-legend');
-    const base = new URL(root.dataset.base || 'scenes/', document.baseURI);
-    const COMPONENT = new URL('assets/colmap-viewer/component.js', document.baseURI).href;
-    const MODEL_FILES = ['cameras.bin', 'images.bin', 'points3D.bin'];
-    const MB = b => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`;
-    // Camera colours per benchmark group (4th field of manifest.images), as in the scene renders' legend.
-    const GROUPS = [
-      ['train', 'training cameras', '#e33b2e'],
-      ['test', 'test cameras', '#2d3fd3'],
-      ['shown', 'test view shown in the comparison', '#2fb84a'],
-      ['excluded', 'removed by cross-validation', '#e0a100'],
-      ['other', 'not in the benchmark split', '#9a9a9a'],
-    ];
-    const SELECTED = '#cc00cc';  // the viewer's own selection colour
-    const rgb = hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255);
-    const STYLE = Object.fromEntries(GROUPS.map(([g, , hex]) => {
-      const c = rgb(hex);
-      return [g, { frame: [...c.map(v => v * 0.85), 1], plane: [...c, 0.6] }];
-    }));
-    const webgl2 = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } })();
+    const host = $('#sv-host'), cover = $('#sv-cover'), poster = $('#sv-poster');
+    const title = $('#sv-title'), msg = $('#sv-msg'), loadBtn = $('#sv-load');
+    const note = $('#sv-note'), chips = $('#sv-chips');
 
-    let index = {};          // slug -> {bytes, counts}, from index.json
-    let handle = null, mounting = null;
-    let current = -1, shown = -1, autoLoad = false, token = 0;
-    let photos = new Map();  // image id -> [name in images.bin, photo URL]
-    let requested = new Set();
+    let index = {};
+    let current = -1, shown = -1, loadable = false, hoverTimer = 0;
 
-    SCENES.forEach((s, i) => {
+    VIEWER_SCENES.forEach((s, i) => {
+      if (i === SCENES.length) chips.append(el('span', { class: 'label sv-sep', text: 'Beyond' }));
       const b = el('button', { class: 'choice', type: 'button', 'aria-pressed': 'false', text: s.short });
       b.addEventListener('click', () => select(i));
       chips.append(b);
     });
 
-    const ready = (async () => {
-      if (location.protocol === 'file:') return;
-      try {
-        const r = await fetch(new URL('index.json', base));
-        if (r.ok) index = (await r.json()).scenes || {};
-      } catch (e) { /* nothing published yet */ }
-    })();
+    const ready = sceneIndex.then(ix => { index = ix; });
 
-    function showCover(name, text, { button = null, progress = null } = {}) {
+    function showCover(name, text, canLoad = false) {
       cover.hidden = false;
       title.textContent = name;
       msg.textContent = text;
-      loadBtn.hidden = !button;
-      if (button) loadBtn.textContent = button;
-      bar.hidden = progress === null;
-      if (progress !== null) bar.firstElementChild.style.width = `${Math.round(progress * 100)}%`;
+      loadBtn.hidden = !canLoad;
+      loadable = canLoad;
+      cover.classList.toggle('loadable', canLoad);
     }
 
     async function select(i, opts = {}) {
       current = i;
-      const s = SCENES[i];
+      const s = VIEWER_SCENES[i];
       chips.querySelectorAll('.choice').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
       await ready;
-      if (current !== i) return;
-      token++;  // cancel a load of another scene that is still running
-      if (shown === i && handle) { cover.hidden = true; return; }
-      poster.src = `${IMG}scenes/${s.slug}.jpg`;
+      if (current !== i || shown === i) return;
       const info = index[s.slug];
+      // Once the visitor has started the viewer, choosing a scene loads it directly.
+      if (info && WEBGL2 && (shown >= 0 || opts.load)) return load(i);
+      host.replaceChildren();
+      shown = -1;
+      note.textContent = '';
+      poster.src = `${IMG}${s.poster || `scenes/${s.slug}.jpg`}`;
       if (location.protocol === 'file:') return showCover(s.name, 'Serve the page over HTTP (for example python3 -m http.server) to load the 3D models.');
-      if (!webgl2) return showCover(s.name, 'The 3D viewer needs a browser with WebGL2.');
+      if (!WEBGL2) return showCover(s.name, 'The 3D viewer needs a browser with WebGL2.');
       if (!info) return showCover(s.name, 'The 3D model of this scene will be published with the dataset.');
-      if (autoLoad || opts.load) return load(i);
-      showCover(s.name, `${fmt(info.counts.images)} cameras and ${fmt(info.counts.points3D)} points, a ${MB(info.bytes.model)} download.`, { button: 'Load the 3D model' });
-    }
-    loadBtn.addEventListener('click', () => { if (current >= 0) load(current); });
-
-    function mount() {
-      return mounting ??= import(COMPONENT).then(mod => {
-        handle = mod.mountColmapViewer(host, { title: 'COLMAP 3D Web Viewer' });
-        const original = handle.viewer.onSelection;
-        handle.viewer.onSelection = sel => { original(sel); if (sel) fetchPhotos(sel); };
-        return handle;
-      });
+      showCover(s.name, `${fmt(info.counts.images)} cameras and ${fmt(info.counts.points3D)} points, a ${MB(info.bytes.model)} download.`, true);
     }
 
-    async function fetchOk(url) {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`HTTP ${r.status} for ${new URL(url).pathname}`);
-      return r;
+    function load(i) {
+      const s = VIEWER_SCENES[i], c = index[s.slug].counts;
+      clearTimeout(hoverTimer);
+      shown = i;
+      loadable = false;
+      host.replaceChildren(viewerFrame(s.slug, s.name, 'page'));
+      cover.hidden = true;
+      note.textContent = `${s.name}: ${fmt(c.images)} cameras and ${fmt(c.points3D)} points` +
+        (c.points3D < c.points3D_in_source ? ` (thinned from ${fmt(c.points3D_in_source)} for the web).` : '.');
     }
-    async function download(url, onBytes) {
-      const r = await fetchOk(url);
-      if (!r.body) { const b = await r.blob(); onBytes(b.size); return b; }
-      const reader = r.body.getReader(), parts = [];
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        parts.push(value);
-        onBytes(value.byteLength);
-      }
-      return new Blob(parts);
-    }
-    async function gunzip(blob) {
-      const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-      if (head[0] !== 0x1f || head[1] !== 0x8b) return blob;  // plain .bin, or the server already decoded it
-      return new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-    }
+    loadBtn.addEventListener('click', e => { e.stopPropagation(); if (loadable) load(current); });
+    // The poster starts the viewer when hovered (after a short pause) or clicked.
+    cover.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse' && loadable) hoverTimer = setTimeout(() => { if (loadable) load(current); }, HOVER_MS);
+    });
+    cover.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+    cover.addEventListener('click', () => { if (loadable) load(current); });
 
-    function colourCameras(v, m) {
-      const styles = new Map(m.images.filter(r => STYLE[r[3]]).map(r => [r[0], STYLE[r[3]]]));
-      if (typeof v.viewer.setCameraStyles === 'function') v.viewer.setCameraStyles(styles.size ? styles : null);
-      const counts = (m.counts && m.counts.groups) || {};
-      const item = (hex, text) => el('span', {}, el('i', { style: `background:${hex}` }), document.createTextNode(text));
-      legend.replaceChildren(...GROUPS.filter(([g]) => counts[g] && styles.size).map(([g, label, hex]) => item(hex, `${label} (${fmt(counts[g])})`)));
-      if (styles.size) legend.append(item(SELECTED, 'selected camera'));
-    }
-
-    async function load(i) {
-      const s = SCENES[i], my = ++token;
-      autoLoad = true;
-      try {
-        const sceneBase = new URL(`${s.slug}/`, base);
-        const m = await (await fetchOk(new URL('manifest.json', sceneBase))).json();
-        const total = m.bytes.model;
-        let got = 0;
-        const progress = () => { if (my === token) showCover(s.name, `Downloading the model: ${MB(Math.min(got, total))} of ${MB(total)}`, { progress: Math.min(1, got / total) }); };
-        progress();
-        const viewer = mount();
-        const files = await Promise.all(MODEL_FILES.map(async name => {
-          const blob = await download(new URL(m.files[name], sceneBase), n => { got += n; progress(); });
-          return { path: `${s.slug}/sparse/${name}`, file: new File([await gunzip(blob)], name) };
-        }));
-        const v = await viewer;
-        if (my !== token) return;
-        showCover(s.name, 'Building the 3D scene…', { progress: 1 });
-        photos = new Map(m.images.filter(r => r[2]).map(r => [r[0], [r[1], new URL(r[2], sceneBase).href]]));
-        requested = new Set();
-        shown = -1;  // the viewer's contents are being replaced
-        await v.load(files);
-        if (my !== token) return;
-        const t = host.querySelector('[data-viewer="title"]');
-        if (t) t.textContent = `${s.name} · COLMAP 3D Web Viewer`;
-        colourCameras(v, m);
-        shown = i;
-        cover.hidden = true;
-        const c = m.counts;
-        note.textContent = `${s.name}: ${fmt(c.images)} cameras and ${fmt(c.points3D)} points` +
-          (c.points3D < c.points3D_in_source ? ` (thinned from ${fmt(c.points3D_in_source)} for the web)` : '') +
-          (m.image_size ? `. Photographs and keypoints are shown at ${m.image_size} px.` : '. Photographs are not included.');
-      } catch (err) {
-        if (my !== token) return;
-        console.error('[scene viewer]', err);
-        shown = -1;
-        showCover(s.name, `Could not load the model (${err.message}).`, { button: 'Try again' });
-      }
-    }
-
-    // The viewer only reads local File objects, so photos for the inspector
-    // are fetched when a camera or point is selected and handed over as files.
-    async function fetchPhotos(sel) {
-      const ids = sel.type === 'image' ? [sel.value.id] : sel.value.track.map(t => t.imageId);
-      const todo = [...new Set(ids)].filter(id => photos.has(id) && !requested.has(id)).slice(0, 60);
-      if (!todo.length) return;
-      const my = token;
-      todo.forEach(id => requested.add(id));
-      const entries = (await Promise.all(todo.map(async id => {
-        const [name, url] = photos.get(id);
-        try {
-          const blob = await (await fetchOk(url)).blob();
-          return { path: name, file: new File([blob], name.split('/').pop(), { type: 'image/jpeg' }) };
-        } catch (e) { requested.delete(id); return null; }
-      }))).filter(Boolean);
-      if (my === token && entries.length) await handle.load(entries).catch(() => {});
-    }
-
-    select(0);
+    // Start on the first scene that has a published model (or the first scene if none has one).
+    ready.then(() => { if (current < 0) select(Math.max(0, VIEWER_SCENES.findIndex(s => index[s.slug]))); });
     return {
       ready,
       has: slug => !!index[slug],
-      show(i) { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); select(i, { load: true }); },
+      show(slug) {
+        const i = VIEWER_SCENES.findIndex(s => s.slug === slug);
+        if (i < 0) return;
+        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        select(i, { load: true });
+      },
     };
+  })();
+
+  /* ------------------------------------------------------------------ */
+  /* Small viewers on the renders (scene cards, Beyond figures): hovering */
+  /* a render (after a short pause) or clicking it swaps it for the model. */
+  /* Only a few stay live, because browsers limit the WebGL contexts.    */
+  /* ------------------------------------------------------------------ */
+  const MiniViewer = (function () {
+    if (!WEBGL2 || location.protocol === 'file:') return null;
+    const MAX_LIVE = 3;
+    const live = [];  // functions that remove a viewer, oldest first
+
+    // target: the render to cover, inside the positioned element `frame`.
+    function attach(target, frame, slug, name, { cls = '' } = {}) {
+      let box = null, timer = 0;
+      const place = () => {
+        let top = 0, left = 0;
+        for (let e = target; e && e !== frame; e = e.offsetParent) {
+          top += e.offsetTop;
+          left += e.offsetLeft;
+          // Offsets do not include the border of the element that they are relative to.
+          if (e !== target) { top += e.clientTop; left += e.clientLeft; }
+        }
+        Object.assign(box.style, { top: `${top}px`, left: `${left}px`, width: `${target.offsetWidth}px`, height: `${target.offsetHeight}px` });
+      };
+      const resizes = new ResizeObserver(() => { if (box) place(); });
+
+      function activate() {
+        clearTimeout(timer);
+        if (box) return;
+        while (live.length >= MAX_LIVE) live.shift()();
+        box = el('div', { class: `mini3d ${cls}`.trim() }, viewerFrame(slug, name, 'compact'));
+        frame.classList.add('mini-on');
+        place();
+        frame.append(box);
+        resizes.observe(target);
+        live.push(remove);
+      }
+      function remove() {
+        box.remove();
+        box = null;
+        frame.classList.remove('mini-on');
+        resizes.disconnect();
+      }
+
+      target.classList.add('mini3d-target');
+      target.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !box) timer = setTimeout(activate, HOVER_MS); });
+      target.addEventListener('pointerleave', () => clearTimeout(timer));
+      // A click (or tap) on the render loads the model instead of opening the image.
+      target.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); activate(); }, true);
+      target.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); activate(); }
+      }, true);
+    }
+    return { attach };
   })();
 
   /* ------------------------------------------------------------------ */
@@ -638,9 +628,10 @@
         { src: `${IMG}scenes/${s.slug}-top.jpg`, caption: `${s.name}: top-down view of the reconstruction.` },
       ].concat([1, 2, 3, 4, 5, 6].map(j => ({ src: `${IMG}photos/${s.slug}-${j}.jpg`, caption: `${s.name} · CC BY-SA 3.0`, fortepan: s.photoIds[j - 1] })));
       const mini = el('div', { class: 'mini' }, ...[1, 2, 3, 4, 5, 6].map(j =>
-        el('img', { src: `${IMG}photos/${s.slug}-${j}.jpg`, alt: '', loading: 'lazy' })));
+        el('img', { loading: 'lazy', src: small('photos', `${s.slug}-${j}`, 120), alt: '' })));
+      const thumb = el('div', { class: 'thumb' }, el('img', { loading: 'lazy', src: small('scenes', s.slug, 720), alt: `Sparse reconstruction of ${s.name} with camera positions` }));
       const card = el('button', { class: 'scene', type: 'button', 'aria-label': `${s.name}: open the reconstruction and example photographs` },
-        el('div', { class: 'thumb' }, el('img', { src: `${IMG}scenes/${s.slug}.jpg`, alt: `Sparse reconstruction of ${s.name} with camera positions`, loading: 'lazy' })),
+        thumb,
         el('div', { class: 'meta' },
           el('span', { class: 'idx', text: String(i + 1).padStart(2, '0') }),
           el('h4', { text: s.name }),
@@ -651,17 +642,34 @@
           mini));
       card.addEventListener('click', () => Lightbox.open(gallery, 0));
       const cell = el('div', { class: 'scene-cell reveal' }, card);
-      if (SceneViewer) {
-        const b3d = el('button', { class: 'scene-3d', type: 'button', hidden: '', 'aria-label': `Open ${s.name} in the 3D viewer`, text: 'View in 3D' });
-        b3d.addEventListener('click', () => SceneViewer.show(i));
-        SceneViewer.ready.then(() => { b3d.hidden = !SceneViewer.has(s.slug); });
-        cell.append(b3d);
-      }
       grid.append(cell);
+      if (SceneViewer) {
+        const b3d = el('button', { class: 'scene-3d', type: 'button', hidden: '', 'aria-label': `Open ${s.name} in the full 3D viewer`, text: 'Full viewer' });
+        b3d.addEventListener('click', () => SceneViewer.show(s.slug));
+        cell.append(b3d);
+        SceneViewer.ready.then(() => {
+          if (!SceneViewer.has(s.slug)) return;
+          b3d.hidden = false;
+          if (MiniViewer) MiniViewer.attach(thumb, cell, s.slug, s.name, { cls: 'in-card' });
+        });
+      }
     });
     function fact(v, l) { return el('span', {}, el('b', { text: v }), document.createTextNode(` ${l}`)); }
     function compact(n) { return n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1000)}K`; }
   })();
+
+  // The Vienna and Prague renders in "Beyond Budapest": 3D on hover or click, plus a link to the full viewer.
+  if (SceneViewer) document.querySelectorAll('[data-scene3d]').forEach(fig => {
+    const slug = fig.dataset.scene3d, name = fig.querySelector('figcaption').textContent.trim();
+    const b3d = el('button', { class: 'scene-3d', type: 'button', hidden: '', 'aria-label': `Open ${name} in the full 3D viewer`, text: 'Full viewer' });
+    b3d.addEventListener('click', () => SceneViewer.show(slug));
+    fig.append(b3d);
+    SceneViewer.ready.then(() => {
+      if (!SceneViewer.has(slug)) return;
+      b3d.hidden = false;
+      if (MiniViewer) MiniViewer.attach(fig.querySelector('img'), fig, slug, name);
+    });
+  });
 
   /* ------------------------------------------------------------------ */
   /* Comparison slider (Figures 6, S5, S11)                              */

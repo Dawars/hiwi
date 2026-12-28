@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" class="colmap-review-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HiWi 3D viewer: historic cameras of Budapest</title>
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="colmapReview.js?v=5" as="script">
+  <style>
+    /* Shown until the viewer's script has loaded and takes over. */
+    html, body { margin: 0; height: 100%; background: #0b0c0e; }
+    .boot-loading { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(320px, 70%); text-align: center; color: #e3e6ea; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .boot-loading div { height: 5px; margin-top: 4px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+    .boot-loading i { display: block; width: 30%; height: 100%; border-radius: 3px; background: #3d8bfd; animation: boot 1.1s ease-in-out infinite alternate; }
+    @keyframes boot { from { margin-left: 0; } to { margin-left: 70%; } }
+  </style>
+</head>
+<body>
+<div id="colmap-review-root"><div class="boot-loading" role="status">Loading the viewer<div><i></i></div></div></div>
+<!--
+  Configuration of the 3D viewer (see "Viewer of the reconstructions" in docs/README.md).
+  scenesUrl is relative to this page and must be on the same origin. ?scene=<slug> opens another scene first; ?ui=page hides the scene list, and ?ui=compact is for small viewers.
+  Group ids are the 4th field of `images` in each scene's manifest.json.
+-->
+<script type="application/json" id="colmap-review-hosted">
+{
+  "scenesUrl": "../scenes/",
+  "defaultScene": "heroes-square",
+  "scenes": [
+    { "slug": "heroes-square", "name": "Heroes’ Square" },
+    { "slug": "ferenciek-square", "name": "Ferenciek Square" },
+    { "slug": "deak-ferenc-square", "name": "Deák Ferenc Square" },
+    { "slug": "fishermens-bastion", "name": "Fishermen’s Bastion" },
+    { "slug": "blaha-lujza-square", "name": "Blaha Lujza Square" },
+    { "slug": "szell-kalman-square", "name": "Széll Kálmán Square" },
+    { "slug": "puskas-stadium", "name": "Ferenc Puskás Stadium" },
+    { "slug": "buda-hill-overview", "name": "Buda Hill Overview" },
+    { "slug": "parliament", "name": "Parliament" },
+    { "slug": "kalvin-square", "name": "Kálvin Square" },
+    { "slug": "vienna", "name": "Vienna" },
+    { "slug": "prague", "name": "Prague" }
+  ],
+  "groups": [
+    { "id": "train", "name": "training cameras", "color": "#e33b2e" },
+    { "id": "test", "name": "test cameras", "color": "#5b78f0" },
+    { "id": "shown", "name": "test view shown in the comparison", "color": "#2fb84a" },
+    { "id": "excluded", "name": "removed by cross-validation (10%)", "color": "#a6a6a6" },
+    { "id": "other", "name": "not in the benchmark split", "color": "#6b6b6b" }
+  ]
+}
+</script>
+<script>
+  // Request the data now, instead of after the viewer's script has loaded. The viewer then uses these downloads.
+  (function () {
+    const config = JSON.parse(document.getElementById('colmap-review-hosted').textContent);
+    const requested = new URLSearchParams(location.search).get('scene');
+    const slug = config.scenes.some(scene => scene.slug === requested) ? requested : config.defaultScene;
+    const urls = ['manifest.json', 'sparse/cameras.bin.gz', 'sparse/images.bin.gz', 'sparse/points3D.bin.gz'].map(file => `${config.scenesUrl}${slug}/${file}`);
+    for (const href of urls) {
+      const link = document.createElement('link');
+      Object.assign(link, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href });
+      link.setAttribute('fetchpriority', 'low');  // the script is more urgent
+      document.head.append(link);
+    }
+  })();
+</script>
+<script src="colmapReview.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" class="colmap-review-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fortepan 3D</title>
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="colmapReview.js?v=5" as="script">
+  <link rel="preconnect" href="https://tile.googleapis.com" crossorigin>
+  <link rel="dns-prefetch" href="https://fortepan.download">
+  <style>
+    /* Shown until the viewer's script has loaded and takes over. */
+    html, body { margin: 0; height: 100%; background: #0b0c0e; }
+    .boot-loading { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(320px, 70%); text-align: center; color: #e3e6ea; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .boot-loading div { height: 5px; margin-top: 4px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+    .boot-loading i { display: block; width: 30%; height: 100%; border-radius: 3px; background: #3d8bfd; animation: boot 1.1s ease-in-out infinite alternate; }
+    @keyframes boot { from { margin-left: 0; } to { margin-left: 70%; } }
+  </style>
+</head>
+<body>
+<div id="colmap-review-root"><div class="boot-loading" role="status">Loading the viewer<div><i></i></div></div></div>
+<!--
+  Configuration of the Fortepan 3D viewer, see "Fortepan 3D" in docs/README.md.
+  The API key is public here: it must be restricted to this website and to the Map Tiles API.
+-->
+<script type="application/json" id="colmap-review-hosted">
+{
+  "app": "fortepan3d",
+  "scenesUrl": "../scenes/",
+  "defaultScene": "",
+  "scenes": [],
+  "groups": [],
+  "poses": {
+    "url": "../scenes/fortepan-3d/poses.json.gz?v=6",
+    "bytes": 390628,
+    "tilesHeightOffset": 0,
+    "view": { "position": [250, -900, 480], "target": [-430, 200, 0], "up": [0, 0, 1], "fov": 50 }
+  },
+  "tiles": { "apiKey": "AIzaSyBAatMeBge5jPxWSSToZcaiQMQrdF55ooo", "maxScreenSpaceError": 16 }
+}
+</script>
+<script>
+  // Request the data now, instead of after the viewer's script has loaded. The viewer then uses these downloads.
+  (function () {
+    const config = JSON.parse(document.getElementById('colmap-review-hosted').textContent);
+    const urls = [config.poses.url];
+    for (const href of urls) {
+      const link = document.createElement('link');
+      Object.assign(link, { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href });
+      link.setAttribute('fetchpriority', 'low');  // the script is more urgent
+      document.head.append(link);
+    }
+  })();
+</script>
+<script src="colmapReview.js?v=5"></script>
+</body>
+</html>
