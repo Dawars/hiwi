@@ -28,12 +28,12 @@
     return button;
   };
   // A finger above a viewer, to show that one can drag the scene. It is there from the start, and moves back
-  // and forth from when the viewer has loaded until somebody presses in the viewer.
+  // and forth from when the viewer has loaded until somebody uses the viewer.
   const movingFinger = frame => {
     const finger = el('div', { class: 'viewer-hint', 'aria-hidden': 'true' });
     finger.innerHTML = `<span class="hint-hand"><i></i><svg viewBox="0 0 24 24"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8z"/><path d="M10 9v3M14 10v2M18 11v1.5"/></svg></span>`;
     frame.append(finger);
-    let pressed = false;
+    let used = false;
     const inView = new IntersectionObserver(entries => {
       if (!entries[entries.length - 1].isIntersecting) return;
       finger.classList.add('play');
@@ -41,14 +41,16 @@
     }, { threshold: 1 });
     const watched = new WeakSet();
     return {
-      show() { if (!pressed) finger.classList.add('shown'); },
+      show() { if (!used) finger.classList.add('shown'); },
       hide() { finger.classList.remove('shown'); },
-      // To be called when the viewer in `iframe` starts loading. It is on the same origin, so its presses can be observed.
+      // To be called when the viewer in `iframe` starts loading. It is on the same origin, so its events can be observed.
       watch(iframe) {
         const view = iframe.contentWindow;
         if (watched.has(view.document)) return;
         watched.add(view.document);
-        view.addEventListener('pointerdown', () => { pressed = true; finger.classList.remove('shown'); }, { capture: true, once: true });
+        for (const type of ['pointerdown', 'wheel', 'keydown']) {
+          view.addEventListener(type, () => { used = true; finger.classList.remove('shown'); }, { capture: true, passive: true, once: true });
+        }
       },
       // To be called when the viewer has loaded, or failed to.
       loaded(iframe) {
