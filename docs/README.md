@@ -19,7 +19,7 @@ The repository's `.gitignore` keeps `paper/` (review PDFs, LaTeX source, rebutta
 ## Interactive viewer slot
 
 The hero shows a 3D viewer by Benaco (historic cameras with their photos) from `docs/viewer/`:
-`fortepan3d.html`, see "Fortepan 3D" below. On load, `assets/js/main.js` sends a `HEAD` request for the viewer's page and, if it exists, replaces the
+`fortepan3d.html`, see "Fortepan 3D" below. `assets/js/main.js` replaces the
 placeholder with an iframe once the mouse moves over it (on phones, after a tap). To point at another URL, change `data-src` on `#viewer` in `index.html`.
 
 `docs/viewer/colmapReview.js` is a proprietary build by Benaco. Its source code is not in this repository and must not be
