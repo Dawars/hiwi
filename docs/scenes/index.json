@@ -1,4 +1,224 @@
 {
  "format": "hiwi-colmap-viewer/1",
- "scenes": {}
+ "scenes": {
+  "blaha-lujza-square": {
+   "bytes": {
+    "model": 3552753,
+    "photos": 37854187
+   },
+   "counts": {
+    "images": 606,
+    "points3D": 150000,
+    "points3D_in_source": 1043938,
+    "observations": 676900,
+    "groups": {
+     "excluded": 54,
+     "other": 2,
+     "shown": 1,
+     "test": 64,
+     "train": 485
+    }
+   }
+  },
+  "buda-hill-overview": {
+   "bytes": {
+    "model": 2789281,
+    "photos": 6293064
+   },
+   "counts": {
+    "images": 112,
+    "points3D": 136935,
+    "points3D_in_source": 136935,
+    "observations": 411846,
+    "groups": {
+     "excluded": 10,
+     "other": 1,
+     "shown": 1,
+     "test": 10,
+     "train": 90
+    }
+   }
+  },
+  "deak-ferenc-square": {
+   "bytes": {
+    "model": 3217587,
+    "photos": 10463936
+   },
+   "counts": {
+    "images": 168,
+    "points3D": 150000,
+    "points3D_in_source": 298045,
+    "observations": 579503,
+    "groups": {
+     "excluded": 15,
+     "other": 1,
+     "shown": 1,
+     "test": 17,
+     "train": 134
+    }
+   }
+  },
+  "ferenciek-square": {
+   "bytes": {
+    "model": 3461004,
+    "photos": 32594298
+   },
+   "counts": {
+    "images": 550,
+    "points3D": 150000,
+    "points3D_in_source": 819988,
+    "observations": 643934,
+    "groups": {
+     "excluded": 49,
+     "other": 9,
+     "shown": 1,
+     "test": 57,
+     "train": 434
+    }
+   }
+  },
+  "fishermens-bastion": {
+   "bytes": {
+    "model": 3739668,
+    "photos": 33400091
+   },
+   "counts": {
+    "images": 593,
+    "points3D": 150000,
+    "points3D_in_source": 859369,
+    "observations": 771002,
+    "groups": {
+     "excluded": 53,
+     "other": 7,
+     "shown": 1,
+     "test": 57,
+     "train": 475
+    }
+   }
+  },
+  "heroes-square": {
+   "bytes": {
+    "model": 3414565,
+    "photos": 9918031
+   },
+   "counts": {
+    "images": 207,
+    "points3D": 150000,
+    "points3D_in_source": 174752,
+    "observations": 562945,
+    "groups": {
+     "excluded": 19,
+     "shown": 1,
+     "test": 25,
+     "train": 162
+    }
+   }
+  },
+  "kalvin-square": {
+   "bytes": {
+    "model": 3469462,
+    "photos": 17274404
+   },
+   "counts": {
+    "images": 273,
+    "points3D": 150000,
+    "points3D_in_source": 487031,
+    "observations": 650755,
+    "groups": {
+     "excluded": 25,
+     "other": 3,
+     "shown": 1,
+     "test": 26,
+     "train": 218
+    }
+   }
+  },
+  "parliament": {
+   "bytes": {
+    "model": 3601100,
+    "photos": 16818095
+   },
+   "counts": {
+    "images": 293,
+    "points3D": 150000,
+    "points3D_in_source": 378939,
+    "observations": 737643,
+    "groups": {
+     "excluded": 26,
+     "other": 2,
+     "shown": 1,
+     "test": 33,
+     "train": 231
+    }
+   }
+  },
+  "prague": {
+   "bytes": {
+    "model": 763430,
+    "photos": 2273186
+   },
+   "counts": {
+    "images": 41,
+    "points3D": 31753,
+    "points3D_in_source": 31753,
+    "observations": 136720,
+    "groups": {
+     "test": 5,
+     "train": 36
+    }
+   }
+  },
+  "puskas-stadium": {
+   "bytes": {
+    "model": 3128526,
+    "photos": 7047916
+   },
+   "counts": {
+    "images": 118,
+    "points3D": 150000,
+    "points3D_in_source": 151796,
+    "observations": 428511,
+    "groups": {
+     "excluded": 11,
+     "shown": 1,
+     "test": 11,
+     "train": 95
+    }
+   }
+  },
+  "szell-kalman-square": {
+   "bytes": {
+    "model": 3410932,
+    "photos": 13656387
+   },
+   "counts": {
+    "images": 218,
+    "points3D": 150000,
+    "points3D_in_source": 340112,
+    "observations": 625451,
+    "groups": {
+     "excluded": 20,
+     "shown": 1,
+     "test": 23,
+     "train": 174
+    }
+   }
+  },
+  "vienna": {
+   "bytes": {
+    "model": 1380424,
+    "photos": 4644263
+   },
+   "counts": {
+    "images": 83,
+    "points3D": 59839,
+    "points3D_in_source": 59839,
+    "observations": 245433,
+    "groups": {
+     "test": 8,
+     "train": 75
+    }
+   }
+  }
+ }
 }
