@@ -34,10 +34,14 @@ UrbanHistory4D group's UH4D Browser, https://4dbrowser.urbanhistory4d.org/.
 Tiles, without a point cloud. Clicking a photo flies into its camera, where a before/after divider uncovers the same
 view today.
 
-The poses are in `docs/scenes/fortepan-3d/poses.json.gz` (391 KB for 20,305 photos). After replacing it, update
+The poses are in `docs/scenes/fortepan-3d/poses.json.gz` (432 KB for 20,305 photos). After replacing it, update
 `poses.bytes` in `fortepan3d.html` (used for the progress bar), and increase the `?v=` there, so that browsers do not
 combine it with an old version of the viewer. The page's first view and `tilesHeightOffset` (metres;
 raises the tiles if the photos sit too high) are set there too.
+
+For most photos the file also has a distance in `clip` (decimetres; 0 for none), somewhat less than to the nearest building
+in the photo. While a photo is open, the viewer hides what stands on the map within that distance, such as trees and
+newer buildings, but not the ground. It needs the camera's `heightAboveGround` (decimetres) for that.
 
 The photos are not in this repository: visitors' browsers load them from Fortepan's image server, 480 px first, then
 1600 px. That server sends no CORS headers, so the viewer shows them as plain images above the 3D view and cannot
