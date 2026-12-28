@@ -39,6 +39,10 @@ The poses are in `docs/scenes/fortepan-3d/poses.json.gz` (432 KB for 20,305 phot
 combine it with an old version of the viewer. The page's first view and `tilesHeightOffset` (metres;
 raises the tiles if the photos sit too high) are set there too.
 
+The viewer first shows a small copy of a photo from `docs/photos/` (480 px, AVIF), and then the 1600 px version from
+Fortepan, whose server is sometimes slow. After adding photos to `poses.json.gz`, run
+`python3 tools/make_photo_previews.py --source <folder with the 480 px photos>` (needs Pillow).
+
 For most photos the file also has a distance in `clip` (decimetres; 0 for none), somewhat less than to the nearest building
 in the photo. While a photo is open, the viewer hides what stands on the map within that distance, such as trees and
 newer buildings, but not the ground. It needs the camera's `heightAboveGround` (decimetres) for that.

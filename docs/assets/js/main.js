@@ -150,43 +150,72 @@
     if (!box) return;
     const src = box.dataset.src;
     if (!src || location.protocol === 'file:') return;
-    // The viewer pulls map tiles, so it does not start with the page: with a mouse, it
-    // starts when the pointer moves over it; there is a button for phones and slow links.
+    // The map costs money and several megabytes, so it does not start with the page: with a mouse,
+    // it starts when the pointer moves over it; there is a button for phones and slow links.
     // data-autoload: "hover" (default), "desktop" (with the page, on desktops without data
     // saver), "always" or "never"; data-size: shown on the button.
     const mode = box.dataset.autoload || 'hover';
     const conn = navigator.connection || {};
     const cheap = !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
     const desktop = matchMedia('(pointer: fine) and (min-width: 821px)').matches;
-    const auto = mode === 'always' || (mode === 'desktop' && desktop && cheap);
-    const start = () => box.replaceChildren(el('iframe', {
-      src, title: 'Interactive 3D viewer of historic camera positions in Budapest',
-      allow: 'fullscreen; xr-spatial-tracking', loading: 'eager',
-    }));
-    if (auto) return start();
+    const placeholder = $('.viewer-placeholder', box);
+    const bar = el('i'), percent = el('span', { text: '0%' });
+    const progress = el('div', { class: 'viewer-progress', role: 'status' }, el('div', {}, document.createTextNode('Loading the 3D map '), percent), el('div', { class: 'track' }, bar));
+    const SHOW_ANYWAY_MS = 25000;
+    let iframe = null, waiting = false, started = false;
+
+    // With `wait`, the viewer gets ready behind the placeholder, but loads the map only once it is told to.
+    function addViewer(wait) {
+      iframe = el('iframe', {
+        src: wait ? `${src}?start=wait` : src, title: 'Interactive 3D viewer of historic camera positions in Budapest',
+        allow: 'fullscreen; xr-spatial-tracking', loading: 'eager',
+      });
+      box.prepend(iframe);
+    }
+    const tellToStart = () => iframe.contentWindow.postMessage({ type: 'colmap-review', event: 'start' }, location.origin);
+    function start() {
+      if (started) return;
+      started = true;
+      // The placeholder shows the same view as the viewer, so its picture stays until the map has loaded.
+      placeholder.classList.add('starting');
+      placeholder.append(progress);
+      if (!iframe) addViewer(false);
+      else if (waiting) tellToStart();
+      setTimeout(finish, SHOW_ANYWAY_MS);
+    }
+    function finish() {
+      placeholder.classList.add('done');
+      setTimeout(() => placeholder.remove(), 500);
+    }
+    addEventListener('message', e => {
+      if (!iframe || e.source !== iframe.contentWindow || e.origin !== location.origin || !e.data || e.data.type !== 'colmap-review') return;
+      if (e.data.event === 'waiting') {
+        waiting = true;
+        if (started) tellToStart();
+      }
+      if (e.data.event === 'progress') {
+        bar.style.width = percent.textContent = `${Math.round(100 * e.data.fraction)}%`;
+      }
+      if (e.data.event === 'ready' || (e.data.event === 'used' && started)) finish();
+    });
+
+    if (mode === 'always' || (mode === 'desktop' && desktop && cheap)) return start();
     const size = box.dataset.size ? ` (${box.dataset.size})` : '';
     const btn = el('button', { class: 'pill load', type: 'button', text: `Load the 3D viewer${size}` });
     btn.addEventListener('click', start);
-    if (mode === 'hover' && cheap) {
-      // Not for touch, where a scrolling finger would start it.
-      const onPointer = (event) => {
-        if (event.pointerType !== 'mouse') return;
-        box.removeEventListener('pointerover', onPointer);
-        start();
-      };
-      box.addEventListener('pointerover', onPointer);
-    }
+    // Not for touch, where a scrolling finger would start it.
+    if (mode === 'hover' && cheap) box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') start(); });
     $('.viewer-card .pill', box)?.replaceWith(btn);
-    // Once the page has loaded, download the viewer in the background, so that it starts at once. This
-    // requests nothing from Google. The photo positions are only downloaded where a mouse can start it.
+    // Once the page has loaded, get the viewer ready in the background. This requests nothing from
+    // Google. Phones only download its code, because a running viewer needs memory.
     if (cheap && mode !== 'never') addEventListener('load', () => setTimeout(async () => {
+      if (iframe) return;
+      if (desktop) return addViewer(true);
       const get = url => fetch(url, { priority: 'low' });
       const page = new URL(src, document.baseURI);
       const doc = new DOMParser().parseFromString(await (await get(page)).text(), 'text/html');
-      const script = doc.querySelector('script[src]'), config = doc.querySelector('script[type="application/json"]');
+      const script = doc.querySelector('script[src]');
       if (script) await (await get(new URL(script.getAttribute('src'), page))).blob();
-      const poses = config && JSON.parse(config.textContent).poses;
-      if (desktop && poses) await (await get(new URL(poses.url, page))).blob();
     }, 500), { once: true });
   })();
 
