@@ -73,9 +73,11 @@
         const view = iframe.contentWindow;
         if (watched.has(view.document)) return;
         watched.add(view.document);
-        for (const type of ['pointerdown', 'wheel', 'keydown']) {
+        for (const type of ['pointerdown', 'keydown']) {
           view.addEventListener(type, dismiss, { capture: true, passive: true, once: true });
         }
+        // Not when it scrolls the page. The viewer decides that later, and then prevents the default.
+        view.addEventListener('wheel', e => setTimeout(() => { if (e.defaultPrevented) dismiss(); }), { capture: true, passive: true });
       },
       // To be called when the viewer has loaded, or failed to.
       loaded(iframe) {
