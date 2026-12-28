@@ -482,6 +482,40 @@
     src: `viewer/index.html?scene=${encodeURIComponent(slug)}&ui=${ui}`, title: `3D reconstruction of ${name}`, allow: 'fullscreen',
   });
 
+  // With a mouse and a good connection, the viewers start by themselves once they are in view and
+  // the page stops scrolling. `onStill(f)` calls `f` each time that it stopped; `poke()` lets it
+  // happen again without scrolling, e.g. after the layout changed.
+  const startsOnScroll = (() => {
+    const conn = navigator.connection || {};
+    return matchMedia('(hover: hover) and (pointer: fine)').matches && !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
+  })();
+  const scrollWatch = (function () {
+    // The page has stopped when it stayed in place for this many ticks. Scroll events alone
+    // do not tell, because they come late when the page is busy.
+    const TICK_MS = 100, STILL_TICKS = 4;
+    const callbacks = [];
+    let timer = 0, stillTicks = 0, lastY = 0;
+    function poke() {
+      if (!startsOnScroll) return;
+      stillTicks = 0;
+      if (!timer) timer = setInterval(() => {
+        if (scrollY !== lastY) {
+          lastY = scrollY;
+          stillTicks = 0;
+        }
+        if (++stillTicks < STILL_TICKS) return;
+        clearInterval(timer);
+        timer = 0;
+        callbacks.forEach(f => f());
+      }, TICK_MS);
+    }
+    if (startsOnScroll) {
+      addEventListener('scroll', poke, { passive: true });
+      document.addEventListener('visibilitychange', poke);
+    }
+    return { poke, onStill: f => callbacks.push(f), scrolling: () => timer !== 0 };
+  })();
+
   const SceneViewer = (function () {
     const root = $('#scene-viewer');
     if (!root) return null;
@@ -490,7 +524,7 @@
     const note = $('#sv-note'), chips = $('#sv-chips');
 
     let index = {};
-    let current = -1, shown = -1, loadable = false, hoverTimer = 0;
+    let current = -1, shown = -1, loadable = false, hoverTimer = 0, inView = false;
 
     VIEWER_SCENES.forEach((s, i) => {
       if (i === SCENES.length) chips.append(el('span', { class: 'label sv-sep', text: 'Beyond' }));
@@ -508,6 +542,7 @@
       loadBtn.hidden = !canLoad;
       loadable = canLoad;
       cover.classList.toggle('loadable', canLoad);
+      scrollWatch.poke();
     }
 
     async function select(i, opts = {}) {
@@ -540,7 +575,12 @@
         (c.points3D < c.points3D_in_source ? ` (thinned from ${fmt(c.points3D_in_source)} for the web).` : '.');
     }
     loadBtn.addEventListener('click', e => { e.stopPropagation(); if (loadable) load(current); });
-    // The poster starts the viewer when hovered (after a short pause) or clicked.
+    new IntersectionObserver(entries => {
+      inView = entries[entries.length - 1].intersectionRatio >= 0.5;
+      scrollWatch.poke();
+    }, { threshold: [0, 0.5] }).observe(cover.parentElement);
+    scrollWatch.onStill(() => { if (inView && loadable && !document.hidden) load(current); });
+    // The poster also starts the viewer when hovered (after a short pause) or clicked.
     cover.addEventListener('pointerenter', e => {
       if (e.pointerType === 'mouse' && loadable) hoverTimer = setTimeout(() => { if (loadable) load(current); }, HOVER_MS);
     });
@@ -573,15 +613,10 @@
     if (!WEBGL2 || location.protocol === 'file:') return null;
     const MAX_LIVE = 3;
     const IN_VIEW = 0.6;          // share of a render that must be visible to start it
-    // The page has stopped when it stayed in place for this many ticks. Scroll events alone
-    // do not tell, because they come late when the page is busy.
-    const TICK_MS = 100, STILL_TICKS = 4;
     const START_TIMEOUT_MS = 8000;
-    const conn = navigator.connection || {};
-    const startsOnScroll = matchMedia('(hover: hover) and (pointer: fine)').matches && !conn.saveData && !/2g|3g/.test(conn.effectiveType || '');
     const minis = [];
     const live = [];  // the minis that have a viewer, oldest first
-    let starting = null, startTimer = 0, scrollTimer = 0, stillTicks = 0, lastY = 0, scrolling = false;
+    let starting = null, startTimer = 0;
 
     // Frees a place for another viewer: out of view before in view, unused before used, old before new.
     function makeRoom(onlyOutOfView) {
@@ -595,7 +630,7 @@
 
     // Starts the renders in view one after the other, those closest to the middle first.
     function startNext() {
-      if (starting || scrolling || document.hidden) return;
+      if (!startsOnScroll || starting || scrollWatch.scrolling() || document.hidden) return;
       const distance = m => { const r = m.target.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
       const next = minis.filter(m => !m.box && m.share >= IN_VIEW).map(m => [Math.round(distance(m)), m]).sort((a, b) => a[0] - b[0])[0];
       if (!next || !makeRoom(true)) return;
@@ -608,34 +643,15 @@
       starting = null;
       startNext();
     }
-    function onScroll() {
-      scrolling = true;
-      stillTicks = 0;
-      if (!scrollTimer) scrollTimer = setInterval(() => {
-        if (scrollY !== lastY) {
-          lastY = scrollY;
-          stillTicks = 0;
-        }
-        if (++stillTicks < STILL_TICKS) return;
-        clearInterval(scrollTimer);
-        scrollTimer = 0;
-        scrolling = false;
-        startNext();
-      }, TICK_MS);
-    }
-
     const inView = new IntersectionObserver(entries => {
       entries.forEach(e => {
         const m = minis.find(x => x.target === e.target);
         m.share = e.isIntersecting ? e.intersectionRatio : 0;
         if (m.box && !m.used && m.share === 0) m.remove();
       });
-      if (startsOnScroll) onScroll();
+      scrollWatch.poke();
     }, { threshold: [0, IN_VIEW, 1] });
-    if (startsOnScroll) {
-      addEventListener('scroll', onScroll, { passive: true });
-      document.addEventListener('visibilitychange', startNext);
-    }
+    scrollWatch.onStill(startNext);
 
     // The viewers tell when they show their scene, and when somebody presses in them.
     addEventListener('message', e => {

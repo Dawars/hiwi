@@ -75,7 +75,7 @@ page embeds it in iframes (`SceneViewer` and `MiniViewer` in `assets/js/main.js`
 
 With a mouse, the small viewers start by themselves once most of a render is in view and the page stops scrolling. They
 load `docs/scenes/<slug>/preview/`, about 0.5 MB with 40,000 points, and the full model once somebody presses in them.
-On phones, and with a slow connection or a data saver, a tap or click starts them. The big viewer starts when its render is hovered for a moment or clicked. The page's JSON block lists the scenes and the camera
+On phones, and with a slow connection or a data saver, a tap or click starts them. The big viewer starts in the same way, but always with the full model. The page's JSON block lists the scenes and the camera
 colours. The scenes are read from `docs/scenes/<slug>/`, on the same origin. Photos are downloaded when their camera is
 selected, and capture years are looked up at Fortepan by the visitor's browser. No API key is needed.
 
