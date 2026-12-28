@@ -171,9 +171,9 @@ a:hover { text-decoration-thickness: 2px; }
 /* The ring where the finger touches. */
 .hint-hand i { position: absolute; left: 8.5px; top: 1px; width: 0; height: 0; opacity: 0; }
 .hint-hand i::before { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1.5px solid #fff; background: rgba(255,255,255,.3); }
-.viewer-hint.play .hint-hand { animation: hint-drag 3s ease-in-out .6s; }
-.viewer-hint.play .hint-hand svg { animation: hint-press 3s ease-in-out .6s; }
-.viewer-hint.play .hint-hand i { animation: hint-touch 3s ease-out .6s; }
+.viewer-hint.play .hint-hand { animation: hint-drag 3s ease-in-out .6s infinite; }
+.viewer-hint.play .hint-hand svg { animation: hint-press 3s ease-in-out .6s infinite; }
+.viewer-hint.play .hint-hand i { animation: hint-touch 3s ease-out .6s infinite; }
 @keyframes hint-drag { 0%, 12% { transform: none; } 34% { transform: translateX(-28px); } 66% { transform: translateX(28px); } 88%, 100% { transform: none; } }
 @keyframes hint-press { 0%, 100% { transform: none; } 10%, 90% { transform: scale(.9); } }
 @keyframes hint-touch { 0%, 4% { opacity: 0; transform: scale(.3); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.5); } }
