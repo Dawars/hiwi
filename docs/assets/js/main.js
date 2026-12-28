@@ -27,8 +27,8 @@
     frame.append(button);
     return button;
   };
-  // A finger above a viewer that has loaded: it moves back and forth once, to show that one can drag the
-  // scene, and stays until somebody presses in the viewer.
+  // A finger above a viewer, to show that one can drag the scene. It is there from the start, moves back and
+  // forth once when the viewer has loaded, and stays until somebody presses in the viewer.
   const movingFinger = frame => {
     const finger = el('div', { class: 'viewer-hint', 'aria-hidden': 'true' });
     finger.innerHTML = `<span class="hint-hand"><i></i><svg viewBox="0 0 24 24"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8z"/><path d="M10 9v3M14 10v2M18 11v1.5"/></svg></span>`;
@@ -41,6 +41,7 @@
     }, { threshold: 1 });
     const watched = new WeakSet();
     return {
+      show() { if (!pressed) finger.classList.add('shown'); },
       hide() { finger.classList.remove('shown'); },
       // To be called when the viewer in `iframe` starts loading. It is on the same origin, so its presses can be observed.
       watch(iframe) {
@@ -50,10 +51,9 @@
         view.addEventListener('pointerdown', () => { pressed = true; finger.classList.remove('shown'); }, { capture: true, once: true });
       },
       // To be called when the viewer has loaded, or failed to.
-      show(iframe) {
-        if (pressed || iframe.contentDocument.querySelector('.colmap-review-status-error')) return;
-        finger.classList.add('shown');
-        inView.observe(finger);
+      loaded(iframe) {
+        if (iframe.contentDocument.querySelector('.colmap-review-status-error')) this.hide();
+        else inView.observe(finger);
       },
     };
   };
@@ -209,6 +209,7 @@
     const progress = loadingBar('Loading the 3D map');
     const SHOW_ANYWAY_MS = 25000;
     const finger = movingFinger(box);
+    finger.show();
     let iframe = null, waiting = false, started = false, button = null;
 
     // With `wait`, the viewer gets ready behind the placeholder, but loads the map only once it is told to.
@@ -247,7 +248,7 @@
       }
       if (e.data.event === 'progress') progress.set(e.data.fraction);
       if (e.data.event === 'ready' || (e.data.event === 'used' && started)) finish();
-      if (e.data.event === 'ready') finger.show(iframe);
+      if (e.data.event === 'ready') finger.loaded(iframe);
     });
 
     if (mode === 'always' || (mode === 'desktop' && desktop && cheap)) return start();
@@ -626,6 +627,8 @@
       msg.textContent = text;
       loadBtn.hidden = !canLoad;
       card.hidden = canLoad;  // only for telling why there is no 3D view
+      if (canLoad) finger.show();
+      else finger.hide();
       loadable = canLoad;
       cover.classList.toggle('loadable', canLoad);
       scrollWatch.poke();
@@ -656,7 +659,7 @@
       shown = i;
       loadable = false;
       loadBtn.hidden = true;
-      finger.hide();
+      finger.show();
       host.replaceChildren(viewerFrame(s.slug, s.name, 'page'));
       // The picture shows the same as the viewer, so it stays until the scene has loaded.
       showPoster(s);
@@ -673,7 +676,7 @@
       finger.watch(e.source.frameElement);
       if (e.data.event === 'progress') progress.set(e.data.fraction);
       if (e.data.event === 'ready' || e.data.event === 'used') cover.hidden = true;
-      if (e.data.event === 'ready') finger.show(e.source.frameElement);
+      if (e.data.event === 'ready') finger.loaded(e.source.frameElement);
     });
     loadBtn.addEventListener('click', e => { e.stopPropagation(); if (loadable) load(current); });
     new IntersectionObserver(entries => {

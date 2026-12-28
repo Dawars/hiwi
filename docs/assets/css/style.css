@@ -157,6 +157,7 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 9px 16px; border: 0; border-radius: 999px; background: rgba(20,22,25,.8); color: #fff;
   font: 600 14px/1.2 var(--sans); white-space: nowrap; cursor: pointer;
 }
+.viewer-start:not(.quiet) { transform: translateY(40px); }  /* below the finger */
 .viewer-start[hidden] { display: none; }
 .viewer-start.quiet:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .viewer-start:focus-visible { outline: 3px solid #f0a08b; outline-offset: 2px; }
