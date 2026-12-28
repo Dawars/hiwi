@@ -20,14 +20,35 @@
   const small = (folder, name, width) => `${IMG}${folder}/${width}/${name}.webp`;
   // What a scene's viewer shows first, from tools/render_viewer_posters.mjs. Increase the ?v= after rendering them again.
   const viewerPoster = (slug, suffix = '') => `${IMG}viewers/${slug}${suffix}.webp?v=1`;
-  // A button with a finger that moves back and forth, for the picture that covers a viewer: it shows that
-  // one can drag the scene. It has a text unless the viewer also starts by itself.
-  const movingFinger = startsByItself => {
+  // A finger in the middle of a viewer's `frame`, which moves back and forth once to show that one can drag
+  // the scene. It stays, also above the running viewer, until somebody presses there. Before the viewer
+  // runs, it is a button. It has a text unless the viewer also starts by itself.
+  const movingFinger = (frame, startsByItself) => {
     const button = el('button', { class: 'viewer-hint load', type: 'button', ...(startsByItself ? { 'aria-label': 'Explore in 3D' } : {}) });
     button.innerHTML = `
       <span class="hint-hand"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8z"/><path d="M10 9v3M14 10v2M18 11v1.5"/></svg></span>
       ${startsByItself ? '' : '<span class="hint-text">Tap to explore in 3D</span>'}`;
-    return button;
+    frame.append(button);
+    const inView = new IntersectionObserver(entries => {
+      if (!entries[entries.length - 1].isIntersecting) return;
+      button.classList.add('play');
+      inView.disconnect();
+    }, { threshold: 1 });
+    inView.observe(button);
+    const dismiss = () => button.classList.add('gone');
+    const watched = new WeakSet();
+    return {
+      button, dismiss,
+      // The viewer in `iframe` runs now. It is on the same origin, so its presses can be observed.
+      passTo(iframe) {
+        button.classList.add('passive');
+        button.tabIndex = -1;
+        const view = iframe.contentWindow;
+        if (watched.has(view.document)) return;
+        watched.add(view.document);
+        view.addEventListener('pointerdown', dismiss, { capture: true, once: true });
+      },
+    };
   };
   // A progress bar for the picture that covers a viewer while it loads.
   const loadingBar = text => {
@@ -180,7 +201,7 @@
     const placeholder = $('.viewer-placeholder', box);
     const progress = loadingBar('Loading the 3D map');
     const SHOW_ANYWAY_MS = 25000;
-    let iframe = null, waiting = false, started = false;
+    let iframe = null, waiting = false, started = false, hint = null;
 
     // With `wait`, the viewer gets ready behind the placeholder, but loads the map only once it is told to.
     function addViewer(wait) {
@@ -198,7 +219,10 @@
       placeholder.classList.add('starting');
       placeholder.append(progress.element);
       if (!iframe) addViewer(false);
-      else if (waiting) tellToStart();
+      else if (waiting) {
+        hint?.passTo(iframe);
+        tellToStart();
+      }
       setTimeout(finish, SHOW_ANYWAY_MS);
     }
     function finish() {
@@ -207,6 +231,7 @@
     }
     addEventListener('message', e => {
       if (!iframe || e.source !== iframe.contentWindow || e.origin !== location.origin || !e.data || e.data.type !== 'colmap-review') return;
+      if (started) hint?.passTo(iframe);
       if (e.data.event === 'waiting') {
         waiting = true;
         if (started) tellToStart();
@@ -216,9 +241,8 @@
     });
 
     if (mode === 'always' || (mode === 'desktop' && desktop && cheap)) return start();
-    const hint = movingFinger(mode === 'hover' && cheap && matchMedia('(hover: hover) and (pointer: fine)').matches);
-    placeholder.append(hint);
-    placeholder.addEventListener('click', start);
+    hint = movingFinger(box, mode === 'hover' && cheap && matchMedia('(hover: hover) and (pointer: fine)').matches);
+    box.addEventListener('click', () => { hint.dismiss(); start(); });
     // Not for touch, where a scrolling finger would start it.
     if (mode === 'hover' && cheap) box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') start(); });
     // Once the page has loaded, get the viewer ready in the background. This requests nothing from
@@ -563,9 +587,8 @@
     const root = $('#scene-viewer');
     if (!root) return null;
     const host = $('#sv-host'), cover = $('#sv-cover'), poster = $('#sv-poster');
-    const card = $('.sv-card', cover), title = $('#sv-title'), msg = $('#sv-msg'), loadBtn = movingFinger(startsOnScroll);
+    const card = $('.sv-card', cover), title = $('#sv-title'), msg = $('#sv-msg'), hint = movingFinger(cover.parentElement, startsOnScroll), loadBtn = hint.button;
     loadBtn.id = 'sv-load';
-    cover.append(loadBtn);
     const note = $('#sv-note'), chips = $('#sv-chips');
 
     let index = {};
@@ -635,10 +658,11 @@
     }
     addEventListener('message', e => {
       if (e.origin !== location.origin || !e.data || e.data.type !== 'colmap-review' || e.source !== host.querySelector('iframe')?.contentWindow) return;
+      hint.passTo(e.source.frameElement);
       if (e.data.event === 'progress') progress.set(e.data.fraction);
       if (e.data.event === 'ready' || e.data.event === 'used') cover.hidden = true;
     });
-    loadBtn.addEventListener('click', e => { e.stopPropagation(); if (loadable) load(current); });
+    loadBtn.addEventListener('click', () => { hint.dismiss(); if (loadable) load(current); });
     new IntersectionObserver(entries => {
       inView = entries[entries.length - 1].intersectionRatio >= 0.5;
       scrollWatch.poke();
@@ -649,7 +673,7 @@
       if (e.pointerType === 'mouse' && loadable) hoverTimer = setTimeout(() => { if (loadable) load(current); }, HOVER_MS);
     });
     cover.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-    cover.addEventListener('click', () => { if (loadable) load(current); });
+    cover.addEventListener('click', () => { if (loadable) { hint.dismiss(); load(current); } });
 
     // Start on the first scene that has a published model (or the first scene if none has one).
     ready.then(() => { if (current < 0) select(Math.max(0, VIEWER_SCENES.findIndex(s => index[s.slug]))); });
