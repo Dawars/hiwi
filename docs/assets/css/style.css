@@ -152,6 +152,8 @@ a:hover { text-decoration-thickness: 2px; }
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, rgba(13,12,10,0) 30%, rgba(13,12,10,.35) 100%);
 }
+/* A sideways swipe starts the viewer (`onSwipe()` in main.js), others scroll or zoom the page. */
+.viewer-placeholder, .sv-cover, .viewer-start { touch-action: pan-y pinch-zoom; }
 .viewer-start, .viewer-hint { position: absolute; inset: 0; z-index: 3; margin: auto; width: fit-content; height: fit-content; }
 .viewer-start {
   padding: 9px 16px; border: 0; border-radius: 999px; background: rgba(20,22,25,.8); color: #fff;

@@ -27,6 +27,21 @@
     frame.append(button);
     return button;
   };
+  // Calls `start` when a finger swipes sideways over `element`, while it is still down. Swiping up or
+  // down scrolls the page, see `touch-action` in the style sheet.
+  const onSwipe = (element, start) => {
+    const DISTANCE = 12;  // CSS pixels; a tap can move a little
+    let from = null;
+    element.addEventListener('pointerdown', e => { from = e.pointerType !== 'mouse' && e.isPrimary ? { x: e.clientX, y: e.clientY } : null; });
+    element.addEventListener('pointermove', e => {
+      if (!from || !e.isPrimary) return;
+      const dx = Math.abs(e.clientX - from.x), dy = Math.abs(e.clientY - from.y);
+      if (dx < DISTANCE || dx < dy) return;
+      from = null;
+      start();
+    });
+    for (const type of ['pointerup', 'pointercancel']) element.addEventListener(type, () => { from = null; });
+  };
   // Resolves when the code of the viewers has loaded, which all of them share: when it was downloaded in
   // advance, or when the first viewer sends a message. Their maps and scenes may still be loading.
   let viewerCodeLoaded;
@@ -261,7 +276,9 @@
 
     if (mode === 'always' || (mode === 'desktop' && desktop && cheap)) return start();
     button = startButton(box, mode === 'hover' && cheap && matchMedia('(hover: hover) and (pointer: fine)').matches);
-    box.addEventListener('click', () => { finger.dismiss(); start(); });
+    const startByHand = () => { finger.dismiss(); start(); };
+    box.addEventListener('click', startByHand);
+    onSwipe(box, startByHand);
     // Not for touch, where a scrolling finger would start it.
     if (mode === 'hover' && cheap) box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') start(); });
     // Once the page has loaded, get the viewer ready in the background. This requests nothing from
@@ -698,7 +715,9 @@
       if (e.pointerType === 'mouse' && loadable) hoverTimer = setTimeout(() => { if (loadable) load(current); }, HOVER_MS);
     });
     cover.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-    cover.addEventListener('click', () => { if (loadable) { finger.dismiss(); load(current); } });
+    const loadByHand = () => { if (loadable) { finger.dismiss(); load(current); } };
+    cover.addEventListener('click', loadByHand);
+    onSwipe(cover, loadByHand);
 
     // Start on the first scene that has a published model (or the first scene if none has one).
     ready.then(() => { if (current < 0) select(Math.max(0, VIEWER_SCENES.findIndex(s => index[s.slug]))); });
